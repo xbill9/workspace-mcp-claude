@@ -5,4 +5,5 @@ medium     = https://xbill999.medium.com/mcp-configuration-for-google-workspace-
 builder    = SKIP
 repo       = https://github.com/xbill9/workspace-mcp-claude
 devto-aws  = SKIP
+substack   = PENDING
 linkedin   = https://www.linkedin.com/posts/xbill_gde-claudecode-claudeskills-activity-7512892522633789440-5nZo
