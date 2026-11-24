@@ -1,6 +1,6 @@
 ---
 name: google-workspace-mcp
-description: Set up, sign in to, test and troubleshoot Google's remote Workspace MCP servers (Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat, People) in Claude Code — enabling the APIs and MCP services in a Google Cloud project, the OAuth consent screen and web client, the Chat app, registering the servers with pinned scopes, the OAuth sign-in, and a read-only end-to-end test. Use whenever someone wants to connect Gmail, Google Drive, Docs, Sheets, Slides, Calendar, Chat or contacts to Claude Code, mentions gmailmcp/drivemcp/docsmcp-style endpoints or the Workspace MCP Developer Preview, or hits "Needs authentication", insufficient_scope or 401 errors on those servers — even if they never say "MCP".
+description: Set up, sign in to, test and troubleshoot Google's remote Workspace MCP servers (Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat, People, Tasks) in Claude Code — enabling the APIs and MCP services in a Google Cloud project, the OAuth consent screen and web client, the Chat app, registering the servers with pinned scopes, the OAuth sign-in, and a read-only end-to-end test. Use whenever someone wants to connect Gmail, Google Drive, Docs, Sheets, Slides, Calendar, Chat or contacts to Claude Code, mentions gmailmcp/drivemcp/docsmcp-style endpoints or the Workspace MCP Developer Preview, or hits "Needs authentication", insufficient_scope or 401 errors on those servers — even if they never say "MCP".
 ---
 
 # Google Workspace MCP for Claude Code
@@ -22,7 +22,11 @@ Scripts (run from the user's project directory, never `cd` into the skill):
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_test.sh` | read-only test of every server; pass/fail computed from tool results |
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_probe.sh` | no-credential probe: MCP spec versions, tool lists, resource scopes |
 
-Server URLs, the 21 scopes and tool lists are in `references/servers.md`.
+Server URLs, the 26 scopes and tool lists are in `references/servers.md`.
+General availability (2026-11-24) changed the requirements: the OAuth client
+must be marked as an AI-powered agent, high-impact calls ask for confirmation,
+and Tasks joined; `references/general-availability.md` has the dates and where
+this setup stands.
 Sign-in limits and how to work with them are in `references/known-issues.md`;
 every other observed quirk (sign-in pages, servers, Claude Code, console) is in
 `references/quirks.md`. Using the servers from Codex CLI, Antigravity CLI or
@@ -48,7 +52,7 @@ Two sign-in limits apply (details in `references/known-issues.md`):
 - Google issues these sign-ins without a refresh token, so each lasts about an
   hour and then needs signing in again.
 - Signing in again a server whose token still works makes Google revoke
-  every server's token (they share one OAuth client), so sign all eight in
+  every server's token (they share one OAuth client), so sign all nine in
   together once they have expired. `claude mcp list` still
   shows revoked servers `✔ Connected` and the expiry still shows minutes left;
   only `--verify` or `mcp_test.sh` reveals it, and in a session their tools are
@@ -125,7 +129,7 @@ the fold) are in `references/quirks.md` §1.
 ### 6. Test
 
 ```bash
-"${CLAUDE_SKILL_DIR}/scripts/mcp_test.sh"            # all eight
+"${CLAUDE_SKILL_DIR}/scripts/mcp_test.sh"            # all nine
 "${CLAUDE_SKILL_DIR}/scripts/mcp_test.sh" slides     # one
 ```
 
@@ -145,7 +149,9 @@ tell the user to restart Claude Code before using them interactively.
 | tools for a server missing from the session while `claude mcp list` shows `✔ Connected`; `NOT CALLED` in `mcp_test.sh` | token revoked because a working server was signed in again: `mcp_status.sh --verify` shows `revoked`; sign the revoked servers in again |
 | `insufficient_scope` on a tool | the tool needs a scope outside the pinned set (Gmail trash/spam/labels, Calendar writes): add it to the server's entry in `claude_setup.sh` and the consent screen, re-run step 4, sign that server in again |
 | `redirect_uri_mismatch` | the client lacks `http://localhost:$CALLBACK_PORT/callback` |
-| `access_denied` / app not verified | External audience without the user as a test user, or not in the Developer Preview |
+| `access_denied` / app not verified | External audience without the user as a test user |
+| invalid token error on every call to a server that is signed in | the OAuth client lacks **Use this client for an AI-powered agent** (required since 2026-11-24): tick it on the client, or create an agent-only client (`references/general-availability.md`) |
+| `MissingRequiredClientCapability` | the MCP client does not declare form elicitation; Claude Code declares it from v2.1.287 |
 | Chat tools fail, others work | the Chat app is not configured (§5) |
 | `NOT REGISTERED` in `mcp_test.sh` | servers were added with `local` scope for another directory |
 | bootstrap: "no OAuth client found" | the JSON is not in `~/Downloads`; on ChromeOS share Downloads with Linux, or pass the path |

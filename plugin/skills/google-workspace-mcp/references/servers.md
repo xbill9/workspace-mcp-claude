@@ -1,7 +1,8 @@
 # Workspace MCP servers
 
 Source: [Configure the Google Workspace MCP servers](https://developers.google.com/workspace/guides/configure-mcp-servers)
-(Developer Preview). All use Streamable HTTP and OAuth 2.0 with
+(generally available since 2026-11-24 except People, which stays in preview;
+see `general-availability.md`). All use Streamable HTTP and OAuth 2.0 with
 `https://accounts.google.com/` as the authorization server.
 
 | Server | URL | API / MCP service |
@@ -14,52 +15,57 @@ Source: [Configure the Google Workspace MCP servers](https://developers.google.c
 | calendar | `https://calendarmcp.googleapis.com/mcp/v1` | `calendar-json` / `calendarmcp` |
 | chat | `https://chatmcp.googleapis.com/mcp/v1` | `chat` / `chatmcp` |
 | people | `https://people.googleapis.com/mcp/v1` | `people` (no separate MCP service) |
+| tasks | `https://tasksmcp.googleapis.com/mcp/v1` | `tasks` / `tasksmcp` |
 | workspace-developer | `https://workspace-developer.goog/mcp` | public docs search, no OAuth |
 
 Each `<name>.googleapis.com` service is enabled in the project.
 
 ## Scopes
 
-Prefix every scope with `https://www.googleapis.com/auth/`. 21 distinct scopes in total.
+Prefix every scope with `https://www.googleapis.com/auth/`. 26 distinct scopes in total.
 
 | Server | Scopes |
 |---|---|
-| gmail | `gmail.readonly`, `gmail.compose` |
+| gmail | `gmail.readonly`, `gmail.compose`, `gmail.modify` |
 | drive | `drive.readonly`, `drive.file` |
 | docs | `drive.readonly`, `drive.file`, `documents.readonly`, `documents` |
 | sheets | `drive.readonly`, `drive.file`, `spreadsheets.readonly`, `spreadsheets` |
 | slides | `drive.readonly`, `drive.file`, `presentations.readonly`, `presentations` |
-| calendar | `calendar.calendarlist.readonly`, `calendar.events.freebusy`, `calendar.events.readonly` |
-| chat | `chat.spaces.readonly`, `chat.memberships.readonly`, `chat.messages.readonly`, `chat.messages.create`, `chat.users.readstate` |
+| calendar | `calendar.calendarlist.readonly`, `calendar.events.freebusy`, `calendar.events.readonly`, `calendar.events` |
+| chat | `chat.spaces.readonly`, `chat.memberships.readonly`, `chat.messages.readonly`, `chat.messages.create`, `chat.users.readstate`, `chat.users.spacesettings` |
 | people | `directory.readonly`, `userinfo.profile`, `contacts.readonly` |
+| tasks | `tasks.readonly`, `tasks` |
 
 Comma-separated, for pasting into the consent screen:
 
 ```
-https://www.googleapis.com/auth/gmail.readonly, https://www.googleapis.com/auth/gmail.compose, https://www.googleapis.com/auth/drive.readonly, https://www.googleapis.com/auth/drive.file, https://www.googleapis.com/auth/documents.readonly, https://www.googleapis.com/auth/documents, https://www.googleapis.com/auth/spreadsheets.readonly, https://www.googleapis.com/auth/spreadsheets, https://www.googleapis.com/auth/presentations.readonly, https://www.googleapis.com/auth/presentations, https://www.googleapis.com/auth/calendar.calendarlist.readonly, https://www.googleapis.com/auth/calendar.events.freebusy, https://www.googleapis.com/auth/calendar.events.readonly, https://www.googleapis.com/auth/chat.spaces.readonly, https://www.googleapis.com/auth/chat.memberships.readonly, https://www.googleapis.com/auth/chat.messages.readonly, https://www.googleapis.com/auth/chat.messages.create, https://www.googleapis.com/auth/chat.users.readstate, https://www.googleapis.com/auth/directory.readonly, https://www.googleapis.com/auth/userinfo.profile, https://www.googleapis.com/auth/contacts.readonly
+https://www.googleapis.com/auth/gmail.readonly, https://www.googleapis.com/auth/gmail.compose, https://www.googleapis.com/auth/gmail.modify, https://www.googleapis.com/auth/drive.readonly, https://www.googleapis.com/auth/drive.file, https://www.googleapis.com/auth/documents.readonly, https://www.googleapis.com/auth/documents, https://www.googleapis.com/auth/spreadsheets.readonly, https://www.googleapis.com/auth/spreadsheets, https://www.googleapis.com/auth/presentations.readonly, https://www.googleapis.com/auth/presentations, https://www.googleapis.com/auth/calendar.calendarlist.readonly, https://www.googleapis.com/auth/calendar.events.freebusy, https://www.googleapis.com/auth/calendar.events.readonly, https://www.googleapis.com/auth/calendar.events, https://www.googleapis.com/auth/chat.spaces.readonly, https://www.googleapis.com/auth/chat.memberships.readonly, https://www.googleapis.com/auth/chat.messages.readonly, https://www.googleapis.com/auth/chat.messages.create, https://www.googleapis.com/auth/chat.users.readstate, https://www.googleapis.com/auth/chat.users.spacesettings, https://www.googleapis.com/auth/directory.readonly, https://www.googleapis.com/auth/userinfo.profile, https://www.googleapis.com/auth/contacts.readonly, https://www.googleapis.com/auth/tasks.readonly, https://www.googleapis.com/auth/tasks
 ```
 
-These are the guide's scopes. Some tools the servers list need more: Gmail's
-trash, spam and label-editing tools, and Calendar's create, update, delete and
-respond tools. Such a call fails with `insufficient_scope`; widen the server's
-entry in `scripts/claude_setup.sh` and the consent screen, re-run the script,
-and sign that server in again.
+These are the guide's scopes as of general availability (2026-11-24). `gmail.modify`
+and `calendar.events` are write scopes: Gmail's trash, spam and label tools and
+Calendar's create, update, delete and respond tools need them, and Google asks
+for confirmation before high-impact calls (`general-availability.md`). A tool
+that still fails with `insufficient_scope` needs its server's entry in
+`scripts/claude_setup.sh` and the consent screen widened, the script re-run, and
+that server signed in again.
 
 ## Tools
 
 Lists change; `scripts/mcp_probe.sh` prints the live ones (tools/list answers
-without a token).
+without a token). Read from the servers on 2026-11-24, 69 tools in total:
 
 | Server | Tools |
 |---|---|
 | gmail | create_draft, list_drafts, get_draft, get_thread, get_message, search_threads, label_thread, unlabel_thread, apply_sensitive_thread_label, trash_thread, untrash_thread, mark_thread_spam, unmark_thread_spam, list_labels, label_message, update_message_labels, unlabel_message, apply_sensitive_message_label, trash_message, untrash_message, mark_message_spam, unmark_message_spam, create_label |
-| drive | copy_file, create_file, download_file_content, get_file_metadata, get_file_permissions, list_recent_files, read_file_content, search_files |
+| drive | copy_file, create_file, download_file_content, get_file_metadata, get_file_permissions, list_recent_files, read_file_content, search_files, upload_file_revision |
 | docs | read_doc, update_doc |
 | sheets | get_values, get_spreadsheet, update_spreadsheet, update_values, update_formulas, insert_dimension |
 | slides | read_presentation, read_slide_page, read_slide_page_thumbnail, update_presentation |
 | calendar | list_events, get_event, list_calendars, suggest_time, create_event, update_event, delete_event, respond_to_event, search_events |
 | chat | list_messages, search_messages, search_conversations, send_message |
 | people | search_directory_people, search_contacts, get_user_profile |
+| tasks | list_task_lists, list_tasks, get_task, create_task, update_task, delete_task, undelete_task, complete_task, uncomplete_task |
 
 ## MCP protocol versions
 

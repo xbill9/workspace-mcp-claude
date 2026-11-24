@@ -27,7 +27,8 @@ sheets.googleapis.com \
 slides.googleapis.com \
 calendar-json.googleapis.com \
 chat.googleapis.com \
-people.googleapis.com --project=$PROJECT_ID
+people.googleapis.com \
+tasks.googleapis.com --project=$PROJECT_ID
 
 gcloud services enable gmailmcp.googleapis.com \
 	drivemcp.googleapis.com \
@@ -35,7 +36,8 @@ gcloud services enable gmailmcp.googleapis.com \
 	sheetsmcp.googleapis.com \
 	slidesmcp.googleapis.com \
 	calendarmcp.googleapis.com \
-	chatmcp.googleapis.com --project=$PROJECT_ID
+	chatmcp.googleapis.com \
+	tasksmcp.googleapis.com --project=$PROJECT_ID
 
 cat <<EOF > .env
 GOOGLE_GENAI_USE_VERTEXAI=True

@@ -1,6 +1,6 @@
 # Workspace MCP — Claude Code
 
-This workspace connects Claude Code to the Google Workspace remote MCP servers (Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat, People) on a Google Cloud project.
+This workspace connects Claude Code to the Google Workspace remote MCP servers (Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat, People, Tasks) on a Google Cloud project.
 
 ## Architecture
 

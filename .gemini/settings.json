@@ -8,7 +8,8 @@
         "clientSecret": "${CLIENT_SECRET}",
         "scopes": [
           "https://www.googleapis.com/auth/gmail.readonly",
-          "https://www.googleapis.com/auth/gmail.compose"
+          "https://www.googleapis.com/auth/gmail.compose",
+          "https://www.googleapis.com/auth/gmail.modify"
         ]
       }
     },
@@ -75,7 +76,8 @@
         "scopes": [
           "https://www.googleapis.com/auth/calendar.calendarlist.readonly",
           "https://www.googleapis.com/auth/calendar.events.freebusy",
-          "https://www.googleapis.com/auth/calendar.events.readonly"
+          "https://www.googleapis.com/auth/calendar.events.readonly",
+          "https://www.googleapis.com/auth/calendar.events"
         ]
       }
     },
@@ -90,7 +92,8 @@
           "https://www.googleapis.com/auth/chat.memberships.readonly",
           "https://www.googleapis.com/auth/chat.messages.readonly",
           "https://www.googleapis.com/auth/chat.messages.create",
-          "https://www.googleapis.com/auth/chat.users.readstate"
+          "https://www.googleapis.com/auth/chat.users.readstate",
+          "https://www.googleapis.com/auth/chat.users.spacesettings"
         ]
       }
     },
@@ -104,6 +107,18 @@
           "https://www.googleapis.com/auth/directory.readonly",
           "https://www.googleapis.com/auth/userinfo.profile",
           "https://www.googleapis.com/auth/contacts.readonly"
+        ]
+      }
+    },
+    "tasks": {
+      "httpUrl": "https://tasksmcp.googleapis.com/mcp/v1",
+      "oauth": {
+        "enabled": true,
+        "clientId": "${CLIENT_ID}",
+        "clientSecret": "${CLIENT_SECRET}",
+        "scopes": [
+          "https://www.googleapis.com/auth/tasks.readonly",
+          "https://www.googleapis.com/auth/tasks"
         ]
       }
     }

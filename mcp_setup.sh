@@ -1,7 +1,7 @@
 #!/bin/bash
 
 # Sign in all eight together: signing a working server in again revokes every server's token.
-SERVERS="people gmail drive docs sheets slides calendar chat"
+SERVERS="people gmail drive docs sheets slides calendar chat tasks"
 
 echo "Claude Code"
 echo "==========="

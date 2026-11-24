@@ -7,7 +7,7 @@
 #   - the scopes in its OAuth protected resource metadata
 # All counting and comparison happens in Python; the output is the result.
 
-SERVERS="gmail=gmailmcp drive=drivemcp docs=docsmcp sheets=sheetsmcp slides=slidesmcp calendar=calendarmcp chat=chatmcp people=people"
+SERVERS="gmail=gmailmcp drive=drivemcp docs=docsmcp sheets=sheetsmcp slides=slidesmcp calendar=calendarmcp chat=chatmcp people=people tasks=tasksmcp"
 
 python3 - "$SERVERS" <<'EOF'
 import json, sys, urllib.request

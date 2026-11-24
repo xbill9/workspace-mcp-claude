@@ -2,7 +2,7 @@
 
 This workspace provides a set of scripts to initialize a Google Cloud project and connect **Claude Code** (and Gemini CLI) to the Google Workspace remote Model Context Protocol (MCP) servers.
 
-Google Workspace MCP is in Developer Preview. Join the [Google Workspace Developer Preview Program](https://developers.google.com/workspace/preview) first.
+Google Workspace MCP is generally available since 2026-11-24 for Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat and Tasks; People stays in preview. GA requires the OAuth client to be marked **Use this client for an AI-powered agent**, and brings form elicitation (confirmation prompts) and usage tiers. What changed and where this setup stands: [`general-availability.md`](plugin/skills/google-workspace-mcp/references/general-availability.md).
 
 ## Install as a Claude Code plugin
 
@@ -24,7 +24,7 @@ Two limits, measured on 2026-10-04 and 2026-10-06 with Claude Code 2.1.289 and 2
 
 To work with them:
 
-- 🟢 Sign all eight in together, in any order, once their tokens have expired, then run `./mcp_status.sh --verify` and `./mcp_test.sh`. `bootstrap.sh` does this.
+- 🟢 Sign all nine in together, in any order, once their tokens have expired, then run `./mcp_status.sh --verify` and `./mcp_test.sh`. `bootstrap.sh` does this.
 - 🟢 A server whose token is `revoked` or `expired` can be signed in on its own. Never sign in again a server whose token still works.
 - Before a working session, `./mcp_status.sh --verify` reports each token as `valid`, `expired` or `revoked`.
 
@@ -33,16 +33,17 @@ To work with them:
 | Server | URL | Tools |
 |---|---|---|
 | gmail | `https://gmailmcp.googleapis.com/mcp/v1` | 23 |
-| drive | `https://drivemcp.googleapis.com/mcp/v1` | 8 |
+| drive | `https://drivemcp.googleapis.com/mcp/v1` | 9 |
 | docs | `https://docsmcp.googleapis.com/mcp/v1` | 2 |
 | sheets | `https://sheetsmcp.googleapis.com/mcp/v1` | 6 |
 | slides | `https://slidesmcp.googleapis.com/mcp/v1` | 4 |
 | calendar | `https://calendarmcp.googleapis.com/mcp/v1` | 9 |
 | chat | `https://chatmcp.googleapis.com/mcp/v1` | 4 |
 | people | `https://people.googleapis.com/mcp/v1` | 3 |
+| tasks | `https://tasksmcp.googleapis.com/mcp/v1` | 9 |
 | workspace-developer | `https://workspace-developer.goog/mcp` | docs search, no OAuth |
 
-Tool counts are from `./mcp_probe.sh` on 2026-10-04. All servers use Streamable HTTP and OAuth 2.0.
+Tool counts are from the servers' `tools/list` on 2026-11-24. All servers use Streamable HTTP and OAuth 2.0.
 
 ### MCP protocol version
 
@@ -51,6 +52,7 @@ The MCP 2026-07-28 specification makes the protocol stateless: a `server/discove
 - gmail, drive, docs, sheets, slides, calendar and chat advertise `2026-07-28` alongside 2024-11-05 through 2025-11-25.
 - people does not answer `server/discover`, so it is on the 2025-11-25 handshake only.
 - All eight negotiate `2025-11-25` over `initialize`, so any current client connects.
+- Tasks (GA, 2026-11-24) advertises `2026-07-28` as well: 8 of 9 servers, 69 tools, by `./mcp_probe.sh` on 2026-11-24.
 
 ## Scripts
 
@@ -72,7 +74,7 @@ Ensures that both `gcloud` and ADC are authenticated. Source it: `source ./set_a
 Prompts for the project ID, OAuth client ID and client secret, keeps them in your home directory, and exports `PROJECT_ID`, `CLIENT_ID` and `CLIENT_SECRET`. Source it: `source ./save_oauth.sh`.
 
 ### `claude_setup.sh`
-Registers all eight Workspace servers plus `workspace-developer` with Claude Code, using `claude mcp add-json --client-secret`. Each server gets the scopes from Google's guide pinned in `oauth.scopes`, and all share one OAuth callback port. Claude Code stores the client secret in its credential store, never in a config file.
+Registers all nine Workspace servers plus `workspace-developer` with Claude Code, using `claude mcp add-json --client-secret`. Each server gets the scopes from Google's guide pinned in `oauth.scopes`, and all share one OAuth callback port. Claude Code stores the client secret in its credential store, never in a config file.
 
 | Variable | Default | Meaning |
 |---|---|---|
@@ -134,16 +136,17 @@ Most servers show `✔ Connected` before sign-in because they answer `tools/list
 
 | Server | Scopes (`https://www.googleapis.com/auth/…`) |
 |---|---|
-| gmail | `gmail.readonly`, `gmail.compose` |
+| gmail | `gmail.readonly`, `gmail.compose`, `gmail.modify` |
 | drive | `drive.readonly`, `drive.file` |
 | docs | drive scopes + `documents.readonly`, `documents` |
 | sheets | drive scopes + `spreadsheets.readonly`, `spreadsheets` |
 | slides | drive scopes + `presentations.readonly`, `presentations` |
-| calendar | `calendar.calendarlist.readonly`, `calendar.events.freebusy`, `calendar.events.readonly` |
-| chat | `chat.spaces.readonly`, `chat.memberships.readonly`, `chat.messages.readonly`, `chat.messages.create`, `chat.users.readstate` |
+| calendar | `calendar.calendarlist.readonly`, `calendar.events.freebusy`, `calendar.events.readonly`, `calendar.events` |
+| chat | `chat.spaces.readonly`, `chat.memberships.readonly`, `chat.messages.readonly`, `chat.messages.create`, `chat.users.readstate`, `chat.users.spacesettings` |
 | people | `directory.readonly`, `userinfo.profile`, `contacts.readonly` |
+| tasks | `tasks.readonly`, `tasks` |
 
-These are the scopes in Google's guide. Some tools need more: Gmail's trash, spam and label-editing tools and Calendar's create, update, delete and respond tools are listed by the servers but fall outside these read and compose scopes. Claude Code reports such a call as `insufficient_scope`; add the scope to `SERVERS` in `claude_setup.sh` (and to the consent screen), re-run it, and authenticate again.
+These are the scopes in Google's guide as of general availability, 26 distinct. `gmail.modify` and `calendar.events` are write scopes: with them Gmail's trash, spam and label tools and Calendar's create, update and delete tools work, and Google asks for confirmation before high-impact calls. A tool that still fails with `insufficient_scope` needs its scope added to `SERVERS` in `claude_setup.sh` and the consent screen, the script re-run, and that server signed in again.
 
 ### claude.ai and Claude Desktop
 

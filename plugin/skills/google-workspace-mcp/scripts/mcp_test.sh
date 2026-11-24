@@ -12,14 +12,14 @@
 # With MCP_SCOPE=local registrations, run it from the directory the servers were
 # registered for. Run it after signing in to each one. Exit status is 0 only if every server passes.
 
-SERVERS="${*:-gmail drive docs sheets slides calendar chat people}"
+SERVERS="${*:-gmail drive docs sheets slides calendar chat people tasks}"
 TIMEOUT=${MCP_TEST_TIMEOUT:-600}
 
 # One read-only tool per server. Docs, Sheets and Slides need a file ID, so
 # drive.search_files is allowed for finding one.
 ALLOWED="mcp__gmail__list_labels,mcp__drive__list_recent_files,mcp__drive__search_files,\
 mcp__docs__read_doc,mcp__sheets__get_spreadsheet,mcp__slides__read_presentation,\
-mcp__calendar__list_calendars,mcp__chat__search_conversations,mcp__people__get_user_profile"
+mcp__calendar__list_calendars,mcp__chat__search_conversations,mcp__people__get_user_profile,mcp__tasks__list_task_lists"
 
 PROMPT="Test the Google Workspace MCP servers. Read only: change nothing.
 For each of these servers, make exactly one call: $SERVERS
@@ -31,6 +31,7 @@ For each of these servers, make exactly one call: $SERVERS
 - calendar: list_calendars
 - chat: search_conversations
 - people: get_user_profile
+- tasks: list_task_lists
 Skip servers not in the list. The drive search_files step for docs, sheets and slides
 is always allowed, even when drive itself is not in the list. If a search finds no
 file, skip that server. Reply with one line: done."

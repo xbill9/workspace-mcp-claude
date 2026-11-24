@@ -34,14 +34,15 @@ DRIVE="$G/drive.readonly $G/drive.file"
 
 # name|url|scopes  (scopes from developers.google.com/workspace/guides/configure-mcp-servers)
 SERVERS=(
-    "gmail|https://gmailmcp.googleapis.com/mcp/v1|$G/gmail.readonly $G/gmail.compose"
+    "gmail|https://gmailmcp.googleapis.com/mcp/v1|$G/gmail.readonly $G/gmail.compose $G/gmail.modify"
     "drive|https://drivemcp.googleapis.com/mcp/v1|$DRIVE"
     "docs|https://docsmcp.googleapis.com/mcp/v1|$DRIVE $G/documents.readonly $G/documents"
     "sheets|https://sheetsmcp.googleapis.com/mcp/v1|$DRIVE $G/spreadsheets.readonly $G/spreadsheets"
     "slides|https://slidesmcp.googleapis.com/mcp/v1|$DRIVE $G/presentations.readonly $G/presentations"
-    "calendar|https://calendarmcp.googleapis.com/mcp/v1|$G/calendar.calendarlist.readonly $G/calendar.events.freebusy $G/calendar.events.readonly"
-    "chat|https://chatmcp.googleapis.com/mcp/v1|$G/chat.spaces.readonly $G/chat.memberships.readonly $G/chat.messages.readonly $G/chat.messages.create $G/chat.users.readstate"
+    "calendar|https://calendarmcp.googleapis.com/mcp/v1|$G/calendar.calendarlist.readonly $G/calendar.events.freebusy $G/calendar.events.readonly $G/calendar.events"
+    "chat|https://chatmcp.googleapis.com/mcp/v1|$G/chat.spaces.readonly $G/chat.memberships.readonly $G/chat.messages.readonly $G/chat.messages.create $G/chat.users.readstate $G/chat.users.spacesettings"
     "people|https://people.googleapis.com/mcp/v1|$G/directory.readonly $G/userinfo.profile $G/contacts.readonly"
+    "tasks|https://tasksmcp.googleapis.com/mcp/v1|$G/tasks.readonly $G/tasks"
 )
 
 echo "Adding Workspace MCP servers to Claude Code (scope: $MCP_SCOPE)"

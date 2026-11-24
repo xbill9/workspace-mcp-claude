@@ -58,8 +58,10 @@ nothing is pending.
 
   Other MCP clients need their own redirect URIs, and every client sharing
   this OAuth client shares one grant; see `clients.md` before adding them.
-- Leave "This client will be used by an AI-powered agent" unticked; Google's
-  guide does not use it.
+- Tick **Use this client for an AI-powered agent**. Required since general
+  availability on 2026-11-24: without it the servers return an invalid token
+  error. It cannot be turned off later, so use a client that serves only the
+  agent (`general-availability.md`).
 - **Create**.
 
 Prefer a new client over editing one another tool already uses.

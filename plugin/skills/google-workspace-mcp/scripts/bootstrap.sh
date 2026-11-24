@@ -34,7 +34,7 @@ done
 
 # Signs in all eight in one pass. Signing a working server in again revokes
 # every server's token (references/known-issues.md), so they go together.
-SERVERS="people gmail drive docs sheets slides calendar chat"
+SERVERS="people gmail drive docs sheets slides calendar chat tasks"
 
 # --- 1. APIs ---------------------------------------------------------------
 if [ "$DO_APIS" = 1 ]; then
@@ -55,9 +55,10 @@ if [ "$DO_APIS" = 1 ]; then
     gcloud services enable gmail.googleapis.com drive.googleapis.com \
         docs.googleapis.com sheets.googleapis.com slides.googleapis.com \
         calendar-json.googleapis.com chat.googleapis.com people.googleapis.com \
+        tasks.googleapis.com \
         gmailmcp.googleapis.com drivemcp.googleapis.com docsmcp.googleapis.com \
         sheetsmcp.googleapis.com slidesmcp.googleapis.com \
-        calendarmcp.googleapis.com chatmcp.googleapis.com \
+        calendarmcp.googleapis.com chatmcp.googleapis.com tasksmcp.googleapis.com \
         --project="$PROJECT_ID" || exit 1
 fi
 

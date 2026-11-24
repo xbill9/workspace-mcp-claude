@@ -87,7 +87,7 @@ are missing from new sessions.
 
 ## Working with these limits
 
-- Sign all eight in together, in any order, once their tokens have expired;
+- Sign all nine in together, in any order, once their tokens have expired;
   then run `mcp_status.sh --verify` and `mcp_test.sh` straight away.
 - Never sign in again a server whose token still works: it signs every server
   out. A server whose token is `revoked` (or `expired`) can be signed in on

@@ -122,10 +122,11 @@ about it. The two sign-in limits with lasting impact have their own page,
   pick the option from a screenshot.
 - **Screenshots of heavy console pages time out**; page text and JavaScript
   reads still work.
-- **Two checkboxes to leave alone**: "This client will be used by an
-  AI-powered agent" on the OAuth client (Google's guide leaves it off), and
-  "Build this Chat app as a Workspace add-on" on the Chat app (clearing it
-  cannot be undone).
+- **Two one-way checkboxes**: "Use this client for an AI-powered agent" on
+  the OAuth client must be ticked since general availability (2026-11-24) and
+  cannot be turned off, so keep the client agent-only; "Build this Chat app as
+  a Workspace add-on" on the Chat app is left as it is (clearing it cannot be
+  undone).
 - **Unused OAuth clients are deleted.** The overview warns that clients unused
   for six months are subject to deletion, so a dormant setup can lose its
   client.

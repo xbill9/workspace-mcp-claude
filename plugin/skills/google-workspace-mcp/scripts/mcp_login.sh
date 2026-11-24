@@ -24,8 +24,8 @@ SERVER=$2
 LOG="${TMPDIR:-/tmp}/workspace-mcp-login-$USER-$SERVER.log"
 
 case "$SERVER" in
-    gmail|drive|docs|sheets|slides|calendar|chat|people) ;;
-    *) echo "Usage: $0 start|check gmail|drive|docs|sheets|slides|calendar|chat|people"; exit 2 ;;
+    gmail|drive|docs|sheets|slides|calendar|chat|people|tasks) ;;
+    *) echo "Usage: $0 start|check gmail|drive|docs|sheets|slides|calendar|chat|people|tasks"; exit 2 ;;
 esac
 
 case "$ACTION" in

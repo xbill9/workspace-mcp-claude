@@ -27,7 +27,7 @@ import json, os, re, sys, time, urllib.error, urllib.parse, urllib.request
 
 verify = sys.argv[2] == "1"
 
-servers = ["gmail", "drive", "docs", "sheets", "slides", "calendar", "chat", "people"]
+servers = ["gmail", "drive", "docs", "sheets", "slides", "calendar", "chat", "people", "tasks"]
 listed = {}
 for line in sys.argv[1].splitlines():
     m = re.match(r"^(\w[\w-]*): .* - (.+)$", line)
