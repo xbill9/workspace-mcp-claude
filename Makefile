@@ -22,12 +22,13 @@ validate:
 	claude plugin validate .
 	claude plugin validate plugin
 
-# The marketplace entry has no version today; this fails only if one is added
-# and drifts from plugin.json (CLAUDE.md: bump both when releasing).
+# CLAUDE.md: bump both when releasing. The marketplace keeps its version under
+# metadata; a per-plugin version, if one is ever added, must match too.
 manifest:
 	@python3 -c 'import json,sys; p=json.load(open("plugin/.claude-plugin/plugin.json"))["version"]; \
-	m=[e.get("version") for e in json.load(open(".claude-plugin/marketplace.json")).get("plugins",[])]; \
-	bad=[v for v in m if v not in (None,p)]; \
+	m=json.load(open(".claude-plugin/marketplace.json")); \
+	vs=[m.get("metadata",{}).get("version")]+[e.get("version") for e in m.get("plugins",[]) if e.get("version")]; \
+	bad=[v for v in vs if v!=p]; \
 	sys.exit(f"version mismatch: plugin.json {p}, marketplace.json {bad}") if bad else print("manifest OK:", p)'
 
 check: lint validate manifest

@@ -16,7 +16,8 @@ Scripts (run from the user's project directory, never `cd` into the skill):
 | Script | Does |
 |---|---|
 | `${CLAUDE_SKILL_DIR}/scripts/bootstrap.sh` | enable APIs, install the OAuth client from its downloaded JSON, register servers, sign in |
-| `${CLAUDE_SKILL_DIR}/scripts/claude_setup.sh` | register the 8 servers + `workspace-developer` with pinned scopes |
+| `${CLAUDE_SKILL_DIR}/scripts/oauth_metadata.sh` | publish OAuth metadata that asks Google for offline access (public Cloud Storage object), so sign-ins get a refresh token; writes `~/oauth_metadata_url.txt` |
+| `${CLAUDE_SKILL_DIR}/scripts/claude_setup.sh` | register the 9 servers + `workspace-developer` with pinned scopes, and `authServerMetadataUrl` from `~/oauth_metadata_url.txt` when present |
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_login.sh` | sign-in without a terminal: `start <server>` prints the Google URL, `check <server>` confirms |
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_status.sh` | per server: registered, token held, minutes left; `--verify` asks Google whether each token is still accepted |
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_test.sh` | read-only test of every server; pass/fail computed from tool results |
@@ -49,8 +50,10 @@ not mean signed in: most of these servers answer `tools/list` without a token.
 
 Two sign-in limits apply (details in `references/known-issues.md`):
 
-- Google issues these sign-ins without a refresh token, so each lasts about an
-  hour and then needs signing in again.
+- Without `oauth_metadata.sh`, Google issues these sign-ins without a refresh
+  token, so each lasts about an hour. With it, Claude Code stores a refresh
+  token and renews on its own; the published metadata must stay reachable,
+  because Claude Code fetches it at every renewal.
 - Signing in again a server whose token still works makes Google revoke
   every server's token (they share one OAuth client), so sign all nine in
   together once they have expired. `claude mcp list` still

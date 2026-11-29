@@ -3,9 +3,26 @@
 Two limits on how long Claude Code stays signed in to the Workspace MCP
 servers, measured on 2026-10-04 and 2026-10-06 with Claude Code 2.1.289 and
 2.1.291, one Web application OAuth client shared by all eight servers, and an
-Internal consent screen. Neither has a fix in this setup; plan around them.
+Internal consent screen. §1 has a fix (below); §2 does not, plan around it.
 
 ## 1. Sign-ins last about an hour
+
+**Fixed 2026-11-29 (Claude Code 2.1.332):** `oauth_metadata.sh` publishes a
+copy of Google's OAuth metadata whose `authorization_endpoint` is
+`https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent`,
+and `claude_setup.sh` points every server's `oauth.authServerMetadataUrl` at
+it. Claude Code builds the sign-in URL with `new URL(authorization_endpoint)`
+and `searchParams.set` for its own parameters, so the two added ones survive.
+Measured on Gmail: the sign-in stored a `refreshToken`; with `expiresAt` forced
+into the past, a Gmail call passed and Claude Code saved a new access token
+with the same refresh token, no browser. Claude Code fetches the metadata at
+every renewal too (one fetch logged per renewal), and with the metadata
+unreachable the call hung until killed at 150 s with no renewal, so the copy
+must stay served over https. Re-running `claude_setup.sh` deletes the stored
+tokens, so every server needs one sign-in afterwards. Not yet measured:
+whether renewing one server's token affects another's.
+
+Without the metadata copy, the limit below still applies.
 
 Google returns an access token and no refresh token, so Claude Code cannot
 renew a sign-in. Each server needs signing in again about an hour after its
@@ -87,6 +104,8 @@ are missing from new sessions.
 
 ## Working with these limits
 
+- Run `oauth_metadata.sh` once, then `claude_setup.sh`, so sign-ins renew
+  (§1). The rest of this list is about §2, and about §1 without the copy.
 - Sign all nine in together, in any order, once their tokens have expired;
   then run `mcp_status.sh --verify` and `mcp_test.sh` straight away.
 - Never sign in again a server whose token still works: it signs every server

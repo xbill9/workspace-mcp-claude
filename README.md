@@ -19,7 +19,7 @@ Then ask Claude Code something like *"connect my Gmail and Drive to Claude Code"
 
 Two limits, measured on 2026-10-04 and 2026-10-06 with Claude Code 2.1.289 and 2.1.291 and one OAuth client shared by all eight servers. Details and evidence: [`known-issues.md`](plugin/skills/google-workspace-mcp/references/known-issues.md). Every other quirk seen during setup (sign-in pages, servers, Claude Code, Cloud console, environment) is catalogued in [`quirks.md`](plugin/skills/google-workspace-mcp/references/quirks.md).
 
-- ⚠️ **Sign-ins last about an hour.** Google issues them without a refresh token (Claude Code's authorization request has no `access_type=offline`), so Claude Code cannot renew them. The same sign-in with `access_type=offline&prompt=consent` added returns a refresh token that renews without a browser.
+- 🟢 **Sign-ins renew on their own** once `./oauth_metadata.sh` has run. Claude Code's authorization request has no `access_type=offline`, so by default Google issues no refresh token and a sign-in lasts about an hour. `oauth_metadata.sh` publishes Google's OAuth metadata with `access_type=offline&prompt=consent` in its authorization endpoint, to a public Cloud Storage object, and `claude_setup.sh` points each server's `authServerMetadataUrl` at it. Claude Code fetches that object at every renewal, so keep it served.
 - ⚠️ **Signing a working server in again revokes every server's token.** Claude Code revokes the server's old token, and Google revokes the whole grant for the OAuth client the eight servers share. Revoking a single Drive token took Gmail with it; a sign-in on its own revokes nothing. `claude mcp list` keeps showing `✔ Connected`, and in a session the revoked servers' tools are simply missing.
 
 To work with them:
@@ -80,6 +80,10 @@ Registers all nine Workspace servers plus `workspace-developer` with Claude Code
 |---|---|---|
 | `CALLBACK_PORT` | `8765` | Port in the redirect URI `http://localhost:PORT/callback` |
 | `MCP_SCOPE` | `user` | `user` (all projects), `local` (this project, private), or `project` (writes `.mcp.json`, no secret) |
+| `AUTH_METADATA_URL` | `~/oauth_metadata_url.txt` | OAuth metadata URL set as each server's `authServerMetadataUrl`; empty means no refresh tokens |
+
+### `oauth_metadata.sh`
+Publishes Google's OAuth metadata, with `access_type=offline&prompt=consent` added to its authorization endpoint, as a public object at `https://storage.googleapis.com/<project>-oauth-metadata/google-offline.json`, checks that it is readable, and writes the URL to `~/oauth_metadata_url.txt`. The project comes from `GOOGLE_CLOUD_PROJECT`, else `~/project_id.txt`. The object holds nothing secret. Run it before `claude_setup.sh`.
 
 ### `mcp_probe.sh`
 Reports, without credentials, each server's advertised MCP versions, negotiated legacy version, tool list and OAuth resource scopes.
@@ -128,7 +132,7 @@ Most servers show `✔ Connected` before sign-in because they answer `tools/list
    - `https://claude.ai/api/mcp/auth_callback` (only if you also add the servers as claude.ai / Claude Desktop custom connectors)
    - `https://antigravity.google/oauth-callback` (only if you also use Antigravity CLI)
 5. `source ./save_oauth.sh` and enter the client ID and secret.
-6. `./claude_setup.sh`
+6. `./oauth_metadata.sh` (so sign-ins get a refresh token), then `./claude_setup.sh`
 7. Authenticate each server with `/mcp` inside Claude Code, or `claude mcp login gmail` (and so on) from the shell. Over SSH, add `--no-browser`.
 8. Verify with `./mcp_status.sh` and `./mcp_test.sh`, then try a prompt such as *"When is my next meeting?"*.
 
