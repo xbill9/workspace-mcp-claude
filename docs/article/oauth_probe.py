@@ -20,7 +20,16 @@ Tokens are kept in $PROBE_DIR/tokens.json (mode 600). The evidence log,
 $PROBE_DIR/log.jsonl, records parameters, scopes, expiry and whether a refresh
 token was issued, never a token value.
 """
-import base64, hashlib, http.server, json, os, secrets, sys, time, urllib.parse, urllib.request
+import base64
+import hashlib
+import http.server
+import json
+import os
+import secrets
+import sys
+import time
+import urllib.parse
+import urllib.request
 
 G = "https://www.googleapis.com/auth"
 SERVERS = {

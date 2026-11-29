@@ -19,7 +19,14 @@ Needs, once:
 Env: DWD_SA (service account email), DWD_USER (account to act as).
 The caller's own token comes from `gcloud auth print-access-token`.
 """
-import json, os, subprocess, sys, time, urllib.error, urllib.parse, urllib.request
+import json
+import os
+import subprocess
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 
 G = "https://www.googleapis.com/auth"
 SCOPES = {
@@ -44,7 +51,7 @@ sa, user = os.environ["DWD_SA"], os.environ["DWD_USER"]
 now = int(time.time())
 claims = {"iss": sa, "sub": user, "scope": SCOPES[label], "aud": TOKEN, "iat": now, "exp": now + 3600}
 caller = subprocess.run(["gcloud", "auth", "print-access-token"], capture_output=True, text=True,
-                        timeout=5).stdout.strip()
+                        timeout=5, check=False).stdout.strip()
 signed = post(f"https://iamcredentials.googleapis.com/v1/projects/-/serviceAccounts/{sa}:signJwt",
               json.dumps({"payload": json.dumps(claims)}).encode(),
               {"Authorization": f"Bearer {caller}", "Content-Type": "application/json"})

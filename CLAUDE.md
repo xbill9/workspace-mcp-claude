@@ -19,6 +19,10 @@ This workspace connects Claude Code to the Google Workspace remote MCP servers (
 5. **Testing:** `./mcp_test.sh` runs a read-only call per server and grades it from the tool results.
 6. **Releasing the plugin:** bump `version` in both `plugin/.claude-plugin/plugin.json` and `.claude-plugin/marketplace.json`, then `claude plugin validate .` and `claude plugin validate plugin`.
 
+## Commands
+
+- `make check` runs `lint` (shellcheck, ruff), `validate` (both `claude plugin validate`) and `manifest`; `make probe` and `make test` reach Google and stay out of it.
+
 ## Conventions
 
 - Never hardcode project IDs, client IDs or secrets. They live in `~/project_id.txt`, `~/client_id.txt`, `~/client_secret.txt` and `.env`.

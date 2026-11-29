@@ -14,7 +14,13 @@ that Google has stopped accepting would leave the server with no tools. Claude
 Code gives a helper 10 seconds. token_proxy.py imports access_token() from
 here, which reuses a stored token with more than 5 minutes left.
 """
-import json, os, sys, time, urllib.error, urllib.parse, urllib.request
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.parse
+import urllib.request
 
 DIR = os.path.expanduser(os.environ.get("PROBE_DIR", "~/.cache/oauth-probe"))
 STORE = os.path.join(DIR, "tokens.json")
@@ -26,7 +32,8 @@ def read(path):
 
 def access_token(label, force=False):
     """Return a usable access token for label; refresh when near expiry or forced."""
-    store = json.load(open(STORE))
+    with open(STORE) as f:
+        store = json.load(f)
     t = store.get(label)
     if not t:
         raise RuntimeError(f"{label}: no sign-in in {STORE}")

@@ -12,7 +12,13 @@ retries once, so a stale stored token heals inside the request.
 Each request is logged to stderr as time, label, JSON-RPC method and status;
 token values and message bodies are never logged.
 """
-import http.server, json, os, sys, time, urllib.error, urllib.request
+import http.server
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from token_header import access_token
