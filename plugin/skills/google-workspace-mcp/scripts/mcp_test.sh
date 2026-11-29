@@ -2,7 +2,7 @@
 
 # Read-only end-to-end test of the Google Workspace MCP servers in Claude Code.
 #
-#   mcp_test.sh [server ...]      (default: all eight)
+#   mcp_test.sh [server ...]      (default: all nine)
 #
 # Runs one headless Claude Code session (`claude -p`) in the current directory,
 # allowed only read-only tools, and asks it to call one tool per server. Pass or

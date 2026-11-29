@@ -64,8 +64,9 @@ retention window and when access is revoked.
 | Gmail adds `gmail.modify` | pinned scopes, consent screen |
 | Calendar adds `calendar.events` | pinned scopes, consent screen |
 | Chat adds `chat.users.spacesettings` | pinned scopes, consent screen |
+| Gmail adds `gmail.settings.basic`, for `create_filter` only (in the guide by 2026-11-29) | pinned scopes; on 2026-11-29 Google granted it with the Internal consent screen not yet listing it (tokeninfo shows all four Gmail scopes) |
 
-That makes 26 distinct scopes across the nine servers. Checked 2026-11-24 on
+That makes 27 distinct scopes across the nine servers. 26 checked 2026-11-24 on
 the Data Access page (both pages of the sensitive table): all 26 present, plus
 `calendar.readonly` for the separate Universal Search setup.
 

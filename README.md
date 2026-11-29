@@ -20,7 +20,7 @@ Then ask Claude Code something like *"connect my Gmail and Drive to Claude Code"
 Two limits, measured on 2026-10-04 and 2026-10-06 with Claude Code 2.1.289 and 2.1.291 and one OAuth client shared by all eight servers. Details and evidence: [`known-issues.md`](plugin/skills/google-workspace-mcp/references/known-issues.md). Every other quirk seen during setup (sign-in pages, servers, Claude Code, Cloud console, environment) is catalogued in [`quirks.md`](plugin/skills/google-workspace-mcp/references/quirks.md).
 
 - 🟢 **Sign-ins renew on their own** once `./oauth_metadata.sh` has run. Claude Code's authorization request has no `access_type=offline`, so by default Google issues no refresh token and a sign-in lasts about an hour. `oauth_metadata.sh` publishes Google's OAuth metadata with `access_type=offline&prompt=consent` in its authorization endpoint, to a public Cloud Storage object, and `claude_setup.sh` points each server's `authServerMetadataUrl` at it. Claude Code fetches that object at every renewal, so keep it served.
-- ⚠️ **Signing a working server in again revokes every server's token.** Claude Code revokes the server's old token, and Google revokes the whole grant for the OAuth client the eight servers share. Revoking a single Drive token took Gmail with it; a sign-in on its own revokes nothing. `claude mcp list` keeps showing `✔ Connected`, and in a session the revoked servers' tools are simply missing.
+- ⚠️ **Signing a working server in again revokes every server's token.** Claude Code revokes the server's old token, and Google revokes the whole grant for the OAuth client the nine servers share. Revoking a single Drive token took Gmail with it; a sign-in on its own revokes nothing. `claude mcp list` keeps showing `✔ Connected`, and in a session the revoked servers' tools are simply missing.
 
 To work with them:
 
@@ -59,7 +59,7 @@ The MCP 2026-07-28 specification makes the protocol stateless: a `server/discove
 ### `init.sh`
 Initializes the Google Cloud environment.
 - Sets the project ID.
-- Enables the Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat and People APIs.
+- Enables the Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat, People and Tasks APIs.
 - Enables the matching MCP services (`gmailmcp`, `drivemcp`, `docsmcp`, `sheetsmcp`, `slidesmcp`, `calendarmcp`, `chatmcp`; People serves MCP from `people.googleapis.com`).
 - Creates a `.env` file with default configurations.
 - Configures Application Default Credentials (ADC).
@@ -140,7 +140,7 @@ Most servers show `✔ Connected` before sign-in because they answer `tools/list
 
 | Server | Scopes (`https://www.googleapis.com/auth/…`) |
 |---|---|
-| gmail | `gmail.readonly`, `gmail.compose`, `gmail.modify` |
+| gmail | `gmail.readonly`, `gmail.compose`, `gmail.modify`, `gmail.settings.basic` |
 | drive | `drive.readonly`, `drive.file` |
 | docs | drive scopes + `documents.readonly`, `documents` |
 | sheets | drive scopes + `spreadsheets.readonly`, `spreadsheets` |
@@ -150,7 +150,7 @@ Most servers show `✔ Connected` before sign-in because they answer `tools/list
 | people | `directory.readonly`, `userinfo.profile`, `contacts.readonly` |
 | tasks | `tasks.readonly`, `tasks` |
 
-These are the scopes in Google's guide as of general availability, 26 distinct. `gmail.modify` and `calendar.events` are write scopes: with them Gmail's trash, spam and label tools and Calendar's create, update and delete tools work, and Google asks for confirmation before high-impact calls. A tool that still fails with `insufficient_scope` needs its scope added to `SERVERS` in `claude_setup.sh` and the consent screen, the script re-run, and that server signed in again.
+These are the scopes in Google's guide, 27 distinct (`gmail.settings.basic`, needed only for Gmail's `create_filter`, was added after general availability). `gmail.modify` and `calendar.events` are write scopes: with them Gmail's trash, spam and label tools and Calendar's create, update and delete tools work, and Google asks for confirmation before high-impact calls. A tool that still fails with `insufficient_scope` needs its scope added to `SERVERS` in `claude_setup.sh` and the consent screen, the script re-run, and that server signed in again.
 
 ### claude.ai and Claude Desktop
 

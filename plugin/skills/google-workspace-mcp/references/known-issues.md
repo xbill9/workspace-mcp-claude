@@ -62,7 +62,7 @@ Evidence:
 Starting a new sign-in for a server whose token still works makes Claude Code
 revoke that token at Google's revocation endpoint, and Google revokes the
 whole grant for the OAuth client: every server's access token, and any refresh
-token, all at once. All eight servers share one OAuth client, so to Google
+token, all at once. All nine servers share one OAuth client, so to Google
 they are one app with one grant. Measured on 2026-10-06 with Claude Code
 2.1.291.
 
@@ -108,6 +108,11 @@ are missing from new sessions.
   (§1). The rest of this list is about §2, and about §1 without the copy.
 - Sign all nine in together, in any order, once their tokens have expired;
   then run `mcp_status.sh --verify` and `mcp_test.sh` straight away.
+- To change one server's scopes, re-register only that server
+  (`claude mcp remove <name>`, then `claude mcp add-json --client-secret` with
+  the entry from `claude_setup.sh`) and sign it in. Removing it clears only its
+  own token: on 2026-11-29 the other eight stayed `valid` before and after, and
+  after the new sign-in. Re-running the whole `claude_setup.sh` clears all nine.
 - Never sign in again a server whose token still works: it signs every server
   out. A server whose token is `revoked` (or `expired`) can be signed in on
   its own.

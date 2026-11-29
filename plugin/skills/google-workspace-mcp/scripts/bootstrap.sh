@@ -32,7 +32,7 @@ for arg in "$@"; do
     esac
 done
 
-# Signs in all eight in one pass. Signing a working server in again revokes
+# Signs in all nine in one pass. Signing a working server in again revokes
 # every server's token (references/known-issues.md), so they go together.
 SERVERS="people gmail drive docs sheets slides calendar chat tasks"
 

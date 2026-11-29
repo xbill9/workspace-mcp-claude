@@ -38,7 +38,7 @@ DRIVE="$G/drive.readonly $G/drive.file"
 
 # name|url|scopes  (scopes from developers.google.com/workspace/guides/configure-mcp-servers)
 SERVERS=(
-    "gmail|https://gmailmcp.googleapis.com/mcp/v1|$G/gmail.readonly $G/gmail.compose $G/gmail.modify"
+    "gmail|https://gmailmcp.googleapis.com/mcp/v1|$G/gmail.readonly $G/gmail.compose $G/gmail.modify $G/gmail.settings.basic"
     "drive|https://drivemcp.googleapis.com/mcp/v1|$DRIVE"
     "docs|https://docsmcp.googleapis.com/mcp/v1|$DRIVE $G/documents.readonly $G/documents"
     "sheets|https://sheetsmcp.googleapis.com/mcp/v1|$DRIVE $G/spreadsheets.readonly $G/spreadsheets"

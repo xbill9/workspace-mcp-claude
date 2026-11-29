@@ -22,11 +22,11 @@ Each `<name>.googleapis.com` service is enabled in the project.
 
 ## Scopes
 
-Prefix every scope with `https://www.googleapis.com/auth/`. 26 distinct scopes in total.
+Prefix every scope with `https://www.googleapis.com/auth/`. 27 distinct scopes in total.
 
 | Server | Scopes |
 |---|---|
-| gmail | `gmail.readonly`, `gmail.compose`, `gmail.modify` |
+| gmail | `gmail.readonly`, `gmail.compose`, `gmail.modify`, `gmail.settings.basic` |
 | drive | `drive.readonly`, `drive.file` |
 | docs | `drive.readonly`, `drive.file`, `documents.readonly`, `documents` |
 | sheets | `drive.readonly`, `drive.file`, `spreadsheets.readonly`, `spreadsheets` |
@@ -39,10 +39,10 @@ Prefix every scope with `https://www.googleapis.com/auth/`. 26 distinct scopes i
 Comma-separated, for pasting into the consent screen:
 
 ```
-https://www.googleapis.com/auth/gmail.readonly, https://www.googleapis.com/auth/gmail.compose, https://www.googleapis.com/auth/gmail.modify, https://www.googleapis.com/auth/drive.readonly, https://www.googleapis.com/auth/drive.file, https://www.googleapis.com/auth/documents.readonly, https://www.googleapis.com/auth/documents, https://www.googleapis.com/auth/spreadsheets.readonly, https://www.googleapis.com/auth/spreadsheets, https://www.googleapis.com/auth/presentations.readonly, https://www.googleapis.com/auth/presentations, https://www.googleapis.com/auth/calendar.calendarlist.readonly, https://www.googleapis.com/auth/calendar.events.freebusy, https://www.googleapis.com/auth/calendar.events.readonly, https://www.googleapis.com/auth/calendar.events, https://www.googleapis.com/auth/chat.spaces.readonly, https://www.googleapis.com/auth/chat.memberships.readonly, https://www.googleapis.com/auth/chat.messages.readonly, https://www.googleapis.com/auth/chat.messages.create, https://www.googleapis.com/auth/chat.users.readstate, https://www.googleapis.com/auth/chat.users.spacesettings, https://www.googleapis.com/auth/directory.readonly, https://www.googleapis.com/auth/userinfo.profile, https://www.googleapis.com/auth/contacts.readonly, https://www.googleapis.com/auth/tasks.readonly, https://www.googleapis.com/auth/tasks
+https://www.googleapis.com/auth/gmail.readonly, https://www.googleapis.com/auth/gmail.compose, https://www.googleapis.com/auth/gmail.modify, https://www.googleapis.com/auth/gmail.settings.basic, https://www.googleapis.com/auth/drive.readonly, https://www.googleapis.com/auth/drive.file, https://www.googleapis.com/auth/documents.readonly, https://www.googleapis.com/auth/documents, https://www.googleapis.com/auth/spreadsheets.readonly, https://www.googleapis.com/auth/spreadsheets, https://www.googleapis.com/auth/presentations.readonly, https://www.googleapis.com/auth/presentations, https://www.googleapis.com/auth/calendar.calendarlist.readonly, https://www.googleapis.com/auth/calendar.events.freebusy, https://www.googleapis.com/auth/calendar.events.readonly, https://www.googleapis.com/auth/calendar.events, https://www.googleapis.com/auth/chat.spaces.readonly, https://www.googleapis.com/auth/chat.memberships.readonly, https://www.googleapis.com/auth/chat.messages.readonly, https://www.googleapis.com/auth/chat.messages.create, https://www.googleapis.com/auth/chat.users.readstate, https://www.googleapis.com/auth/chat.users.spacesettings, https://www.googleapis.com/auth/directory.readonly, https://www.googleapis.com/auth/userinfo.profile, https://www.googleapis.com/auth/contacts.readonly, https://www.googleapis.com/auth/tasks.readonly, https://www.googleapis.com/auth/tasks
 ```
 
-These are the guide's scopes as of general availability (2026-11-24). `gmail.modify`
+These are the guide's scopes as read on 2026-11-29: the general-availability set (2026-11-24) plus `gmail.settings.basic`, which the guide marks "required only when calling `create_filter`". `gmail.modify`
 and `calendar.events` are write scopes: Gmail's trash, spam and label tools and
 Calendar's create, update, delete and respond tools need them, and Google asks
 for confirmation before high-impact calls (`general-availability.md`). A tool
@@ -53,17 +53,17 @@ that server signed in again.
 ## Tools
 
 Lists change; `scripts/mcp_probe.sh` prints the live ones (tools/list answers
-without a token). Read from the servers on 2026-11-24, 69 tools in total:
+without a token). Read from the servers on 2026-11-29, 90 tools in total (69 on 2026-11-24):
 
 | Server | Tools |
 |---|---|
-| gmail | create_draft, list_drafts, get_draft, get_thread, get_message, search_threads, label_thread, unlabel_thread, apply_sensitive_thread_label, trash_thread, untrash_thread, mark_thread_spam, unmark_thread_spam, list_labels, label_message, update_message_labels, unlabel_message, apply_sensitive_message_label, trash_message, untrash_message, mark_message_spam, unmark_message_spam, create_label |
-| drive | copy_file, create_file, download_file_content, get_file_metadata, get_file_permissions, list_recent_files, read_file_content, search_files, upload_file_revision |
+| gmail | create_draft, update_draft, send_message, reply, forward, list_drafts, get_draft, get_thread, get_message, search_threads, label_thread, unlabel_thread, apply_sensitive_thread_label, trash_thread, untrash_thread, mark_thread_spam, unmark_thread_spam, list_labels, label_message, update_message_labels, unlabel_message, apply_sensitive_message_label, trash_message, untrash_message, mark_message_spam, unmark_message_spam, create_label, create_filter, update_label, list_filters |
+| drive | copy_file, create_file, download_file_content, get_file_metadata, get_file_permissions, get_shared_drive_metadata, list_file_revisions, list_recent_files, list_shared_drives, read_file_content, request_access, search_files, trash_file, update_file, upload_file_revision |
 | docs | read_doc, update_doc |
-| sheets | get_values, get_spreadsheet, update_spreadsheet, update_values, update_formulas, insert_dimension |
+| sheets | get_values, get_spreadsheet, update_spreadsheet, update_values, update_formulas, insert_dimension, copy_sheet_to_another_spreadsheet, batch_clear_values, append_values |
 | slides | read_presentation, read_slide_page, read_slide_page_thumbnail, update_presentation |
 | calendar | list_events, get_event, list_calendars, suggest_time, create_event, update_event, delete_event, respond_to_event, search_events |
-| chat | list_messages, search_messages, search_conversations, send_message |
+| chat | list_messages, search_messages, search_conversations, send_message, list_memberships, mark_as_read, mark_as_unread, update_notification_settings, get_notification_settings |
 | people | search_directory_people, search_contacts, get_user_profile |
 | tasks | list_task_lists, list_tasks, get_task, create_task, update_task, delete_task, undelete_task, complete_task, uncomplete_task |
 

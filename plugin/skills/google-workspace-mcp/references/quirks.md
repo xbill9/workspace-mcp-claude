@@ -17,7 +17,7 @@ about it. The two sign-in limits with lasting impact have their own page,
 
 - **Signing a working server in again signs every server out.** Claude Code
   revokes the server's old token, and Google revokes the whole grant for the
-  shared OAuth client. Sign all eight in together once they have expired;
+  shared OAuth client. Sign all nine in together once they have expired;
   order does not matter. Details in `known-issues.md`.
 - **People's sign-in has an extra step.** Before the permissions page it shows
   "Sign in to Workspace MCP Servers" with name and profile picture and a
