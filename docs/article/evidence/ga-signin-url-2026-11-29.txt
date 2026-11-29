@@ -1,0 +1,29 @@
+# Authorization URL query parameters Claude Code 2.1.332 built, captured 2026-11-29 from `claude mcp login`
+# (mcp_login.sh start, parsed with urllib.parse; client_id, code_challenge and state replaced).
+
+## people, registered with no authServerMetadataUrl (Google's own metadata)
+response_type = code
+client_id = <client id>
+code_challenge = <redacted>
+code_challenge_method = S256
+redirect_uri = http://localhost:3118/callback
+state = <redacted>
+scope = https://www.googleapis.com/auth/directory.readonly https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/contacts.readonly
+resource = https://people.googleapis.com/mcp
+
+## gmail, registered with oauth.authServerMetadataUrl pointing at the copy whose
+## authorization_endpoint is https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent
+access_type = ['offline']
+prompt = ['consent']
+response_type = ['code']
+client_id = ['<client id>']
+code_challenge = <redacted>
+code_challenge_method = ['S256']
+redirect_uri = ['http://localhost:8765/callback']
+state = <redacted>
+scope = ['https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/gmail.modify']
+
+## Claude Code 2.1.332 oauth config schema (strings in the binary)
+clientId, callbackPort, authServerMetadataUrl, scopes, xaa
+## URL construction in the bundled MCP SDK (strings in the binary)
+c=new URL(t.authorization_endpoint) ... c.searchParams.set("response_type",...) ... c.searchParams.set("scope",o) ... c.searchParams.set("resource",n.href)

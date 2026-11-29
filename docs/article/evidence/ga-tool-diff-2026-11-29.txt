@@ -1,0 +1,12 @@
+# Tools per server: servers.md at e8dc2b1 (read from the servers 2026-11-24) vs mcp_probe.sh 2026-11-29
+total 2026-11-24: 69
+total 2026-11-29: 90
+gmail 23 -> 30 added: update_draft, send_message, reply, forward, create_filter, update_label, list_filters removed: -
+drive 9 -> 15 added: get_shared_drive_metadata, list_file_revisions, list_shared_drives, request_access, trash_file, update_file removed: -
+docs 2 -> 2 added: - removed: -
+sheets 6 -> 9 added: copy_sheet_to_another_spreadsheet, batch_clear_values, append_values removed: -
+slides 4 -> 4 added: - removed: -
+calendar 9 -> 9 added: - removed: -
+chat 4 -> 9 added: list_memberships, mark_as_read, mark_as_unread, update_notification_settings, get_notification_settings removed: -
+people 3 -> 3 added: - removed: -
+tasks 9 -> 9 added: - removed: -

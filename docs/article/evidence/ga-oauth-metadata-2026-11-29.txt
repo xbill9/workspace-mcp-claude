@@ -1,0 +1,6 @@
+# GOOGLE_CLOUD_PROJECT=<project> ./oauth_metadata.sh, 2026-11-29 (project name replaced with <project>)
+authorization_endpoint: https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&prompt=consent
+Copying file:///tmp/tmp.CHhIkxisZE/google-offline.json to gs://<project>-oauth-metadata/google-offline.json
+  
+Published https://storage.googleapis.com/<project>-oauth-metadata/google-offline.json
+Saved to ~/oauth_metadata_url.txt. Next: ./claude_setup.sh, then sign each server in once.

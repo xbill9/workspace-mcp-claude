@@ -1,0 +1,34 @@
+# Token renewal with the refresh token, captured 2026-11-29, Claude Code 2.1.332.
+# expiresAt in ~/.claude/.credentials.json set one minute into the past, then ./mcp_test.sh <servers>.
+# Tokens shown as the first 10 hex digits of their sha256; values never printed.
+
+## gmail and drive, metadata served from https://storage.googleapis.com/<project>-oauth-metadata/google-offline.json
+expire gmail access 5beafb9b0e refresh 59735787ec left_min -1
+expire drive access f892980ae6 refresh e49e4f148f left_min -1
+gmail     PASS               1    0  list_labels
+drive     PASS               4    0  list_recent_files, search_files
+
+2 of 2 servers passed.
+show gmail access 72d0413e03 refresh 59735787ec left_min 59
+show drive access 92ff1ba36b refresh e49e4f148f left_min 59
+
+## ./mcp_status.sh --verify straight after: the seven not renewed stayed valid
+gmail     yes         valid          59  yes
+drive     yes         valid          59  yes
+docs      yes         valid          58  yes
+sheets    yes         valid          58  yes
+slides    yes         valid          58  yes
+calendar  yes         valid          58  yes
+chat      yes         valid          59  yes
+people    yes         valid          59  yes
+tasks     yes         valid          59  yes
+
+9 of 9 servers hold a token Google accepts.
+
+## gmail, metadata unreachable (served from localhost with a certificate Claude Code did not trust)
+Terminated                 timeout 150 ./mcp_test.sh gmail 2>&1 | tail -3
+access ef225da5f0 left_min -3
+metadata fetches during this run: 0
+## same, with the certificate trusted
+1 of 1 servers passed.
+metadata fetches: 1

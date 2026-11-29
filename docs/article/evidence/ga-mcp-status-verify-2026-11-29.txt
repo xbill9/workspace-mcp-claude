@@ -1,0 +1,13 @@
+# ./mcp_status.sh --verify, 2026-11-29
+server    registered  token    min left  refresh
+gmail     yes         valid          56  yes
+drive     yes         valid          56  yes
+docs      yes         valid          56  yes
+sheets    yes         valid          56  yes
+slides    yes         valid          56  yes
+calendar  yes         valid          56  yes
+chat      yes         valid          56  yes
+people    yes         valid          60  yes
+tasks     yes         valid          60  yes
+
+9 of 9 servers hold a token Google accepts.

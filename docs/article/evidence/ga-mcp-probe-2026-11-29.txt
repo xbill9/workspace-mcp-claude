@@ -1,0 +1,41 @@
+# ./mcp_probe.sh, 2026-11-29 (no credentials)
+server    2026-07-28  legacy init  tools
+gmail     yes         2025-11-25   30
+drive     yes         2025-11-25   15
+docs      yes         2025-11-25   2
+sheets    yes         2025-11-25   9
+slides    yes         2025-11-25   4
+calendar  yes         2025-11-25   9
+chat      yes         2025-11-25   9
+people    no          2025-11-25   3
+tasks     yes         2025-11-25   9
+
+8 of 9 servers advertise 2026-07-28; 90 tools in total.
+
+[gmail] versions: 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25, 2026-07-28
+[gmail] tools: create_draft, update_draft, send_message, reply, forward, list_drafts, get_draft, get_thread, get_message, search_threads, label_thread, unlabel_thread, apply_sensitive_thread_label, trash_thread, untrash_thread, mark_thread_spam, unmark_thread_spam, list_labels, label_message, update_message_labels, unlabel_message, apply_sensitive_message_label, trash_message, untrash_message, mark_message_spam, unmark_message_spam, create_label, create_filter, update_label, list_filters
+[gmail] resource scopes: 20
+[drive] versions: 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25, 2026-07-28
+[drive] tools: copy_file, create_file, download_file_content, get_file_metadata, get_file_permissions, get_shared_drive_metadata, list_file_revisions, list_recent_files, list_shared_drives, read_file_content, request_access, search_files, trash_file, update_file, upload_file_revision
+[drive] resource scopes: 3
+[docs] versions: 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25, 2026-07-28
+[docs] tools: read_doc, update_doc
+[docs] resource scopes: 4
+[sheets] versions: 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25, 2026-07-28
+[sheets] tools: get_values, get_spreadsheet, update_spreadsheet, update_values, update_formulas, insert_dimension, copy_sheet_to_another_spreadsheet, batch_clear_values, append_values
+[sheets] resource scopes: 4
+[slides] versions: 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25, 2026-07-28
+[slides] tools: read_presentation, read_slide_page, read_slide_page_thumbnail, update_presentation
+[slides] resource scopes: 5
+[calendar] versions: 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25, 2026-07-28
+[calendar] tools: list_events, get_event, list_calendars, suggest_time, create_event, update_event, delete_event, respond_to_event, search_events
+[calendar] resource scopes: 12
+[chat] versions: 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25, 2026-07-28
+[chat] tools: list_messages, search_messages, search_conversations, send_message, list_memberships, mark_as_read, mark_as_unread, update_notification_settings, get_notification_settings
+[chat] resource scopes: 10
+[people] versions: -
+[people] tools: search_directory_people, search_contacts, get_user_profile
+[people] resource scopes: 3
+[tasks] versions: 2024-11-05, 2025-03-26, 2025-06-18, 2025-11-25, 2026-07-28
+[tasks] tools: list_task_lists, list_tasks, get_task, create_task, update_task, delete_task, undelete_task, complete_task, uncomplete_task
+[tasks] resource scopes: 2

@@ -1,0 +1,2 @@
+# claude --version and Claude Code oauth config schema, 2026-11-29
+2.1.332 (Claude Code)

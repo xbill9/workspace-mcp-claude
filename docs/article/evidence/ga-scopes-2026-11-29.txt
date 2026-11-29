@@ -1,0 +1,20 @@
+# Per server: scopes advertised (scopes_supported in protected-resource metadata), pinned in ~/.claude.json, and granted (Google tokeninfo on the stored access token), 2026-11-29
+gmail: advertised 20 pinned 20 granted 20/20 refresh_token True
+  pinned: gmail.readonly gmail.compose gmail.modify gmail.settings.basic https://mail.google.com/ gmail.drafts gmail.drafts.create gmail.drafts.readonly gmail.labels gmail.labels.create gmail.labels.readonly gmail.messages gmail.messages.delete gmail.messages.modify gmail.messages.readonly gmail.metadata gmail.send gmail.send.self gmail.settings.filters gmail.settings.filters.readonly
+drive: advertised 3 pinned 3 granted 3/3 refresh_token True
+  pinned: drive.readonly drive.file drive
+docs: advertised 4 pinned 5 granted 5/5 refresh_token True
+  pinned: drive.readonly drive.file documents.readonly documents drive
+sheets: advertised 4 pinned 5 granted 5/5 refresh_token True
+  pinned: drive.readonly drive.file spreadsheets.readonly spreadsheets drive
+slides: advertised 5 pinned 5 granted 5/5 refresh_token True
+  pinned: drive.readonly drive.file presentations.readonly presentations drive
+calendar: advertised 12 pinned 12 granted 12/12 refresh_token True
+  pinned: calendar.calendarlist.readonly calendar.events.freebusy calendar.events.readonly calendar.events calendar calendar.acls calendar.calendarlist calendar.calendars calendar.calendars.readonly calendar.freebusy calendar.readonly calendar.settings.readonly
+chat: advertised 10 pinned 10 granted 10/10 refresh_token True
+  pinned: chat.spaces.readonly chat.memberships.readonly chat.messages.readonly chat.messages.create chat.users.readstate chat.users.spacesettings chat.spaces chat.memberships chat.messages chat.users.readstate.readonly
+people: advertised 3 pinned 3 granted 3/3 refresh_token True
+  pinned: directory.readonly userinfo.profile contacts.readonly
+tasks: advertised 2 pinned 2 granted 2/2 refresh_token True
+  pinned: tasks.readonly tasks
+distinct pinned: 56

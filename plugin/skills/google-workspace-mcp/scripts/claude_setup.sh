@@ -40,8 +40,8 @@ fi
 
 G=https://www.googleapis.com/auth
 
-# name|url|scopes: every scope the server advertises in its protected-resource metadata
-# (scopes_supported, read 2026-11-29), which includes all of Google's guide
+# name|url|scopes: Google's guide (configure-mcp-servers) plus every scope the server
+# advertises in its protected-resource metadata (scopes_supported), read 2026-11-29
 SERVERS=(
     "gmail|https://gmailmcp.googleapis.com/mcp/v1|$G/gmail.readonly $G/gmail.compose $G/gmail.modify $G/gmail.settings.basic https://mail.google.com/ $G/gmail.drafts $G/gmail.drafts.create $G/gmail.drafts.readonly $G/gmail.labels $G/gmail.labels.create $G/gmail.labels.readonly $G/gmail.messages $G/gmail.messages.delete $G/gmail.messages.modify $G/gmail.messages.readonly $G/gmail.metadata $G/gmail.send $G/gmail.send.self $G/gmail.settings.filters $G/gmail.settings.filters.readonly"
     "drive|https://drivemcp.googleapis.com/mcp/v1|$G/drive.readonly $G/drive.file $G/drive"

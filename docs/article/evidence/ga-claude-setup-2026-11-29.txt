@@ -1,0 +1,11 @@
+# ./claude_setup.sh gmail drive docs sheets slides calendar chat, 2026-11-29 (output filtered to the Added/Refresh lines in the session; project replaced with <project>)
+Refresh tokens: on (authServerMetadataUrl https://storage.googleapis.com/<project>-oauth-metadata/google-offline.json)
+Added http MCP server gmail to user config
+Added http MCP server drive to user config
+Added http MCP server docs to user config
+Added http MCP server sheets to user config
+Added http MCP server slides to user config
+Added http MCP server calendar to user config
+Added http MCP server chat to user config
+# ./mcp_status.sh --verify straight after (columns: server token)
+gmail none;drive none;docs none;sheets none;slides none;calendar none;chat none;people valid;tasks valid

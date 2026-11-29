@@ -1,0 +1,6 @@
+# Links for the LinkedIn post of devto-workspace-mcp-ga.md
+devto-gde = PENDING
+medium = PENDING
+companion = https://dev.to/gde/mcp-configuration-for-google-workspace-with-claude-code-11om
+repo = https://github.com/xbill9/workspace-mcp-claude
+substack = PENDING

@@ -1,0 +1,2 @@
+# Claude Code 2.1.332 binary, string around the MCP client capabilities (strings -n 6), 2026-11-29
+function Ign(){let n=jVn();if(!g())return n;return{...n,elicitation:{form:{},url:{}}}}
