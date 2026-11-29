@@ -23,7 +23,7 @@ Scripts (run from the user's project directory, never `cd` into the skill):
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_test.sh` | read-only test of every server; pass/fail computed from tool results |
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_probe.sh` | no-credential probe: MCP spec versions, tool lists, resource scopes |
 
-Server URLs, the 27 scopes and tool lists are in `references/servers.md`.
+Server URLs, the 56 scopes and tool lists are in `references/servers.md`.
 General availability (2026-11-24) changed the requirements: the OAuth client
 must be marked as an AI-powered agent, high-impact calls ask for confirmation,
 and Tasks joined; `references/general-availability.md` has the dates and where

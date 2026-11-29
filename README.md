@@ -32,13 +32,13 @@ To work with them:
 
 | Server | URL | Tools |
 |---|---|---|
-| gmail | `https://gmailmcp.googleapis.com/mcp/v1` | 23 |
-| drive | `https://drivemcp.googleapis.com/mcp/v1` | 9 |
+| gmail | `https://gmailmcp.googleapis.com/mcp/v1` | 30 |
+| drive | `https://drivemcp.googleapis.com/mcp/v1` | 15 |
 | docs | `https://docsmcp.googleapis.com/mcp/v1` | 2 |
-| sheets | `https://sheetsmcp.googleapis.com/mcp/v1` | 6 |
+| sheets | `https://sheetsmcp.googleapis.com/mcp/v1` | 9 |
 | slides | `https://slidesmcp.googleapis.com/mcp/v1` | 4 |
 | calendar | `https://calendarmcp.googleapis.com/mcp/v1` | 9 |
-| chat | `https://chatmcp.googleapis.com/mcp/v1` | 4 |
+| chat | `https://chatmcp.googleapis.com/mcp/v1` | 9 |
 | people | `https://people.googleapis.com/mcp/v1` | 3 |
 | tasks | `https://tasksmcp.googleapis.com/mcp/v1` | 9 |
 | workspace-developer | `https://workspace-developer.goog/mcp` | docs search, no OAuth |
@@ -138,19 +138,19 @@ Most servers show `✔ Connected` before sign-in because they answer `tools/list
 
 ### OAuth scopes
 
-| Server | Scopes (`https://www.googleapis.com/auth/…`) |
+| Server | Scopes (`https://www.googleapis.com/auth/…`, except `https://mail.google.com/`) |
 |---|---|
-| gmail | `gmail.readonly`, `gmail.compose`, `gmail.modify`, `gmail.settings.basic` |
-| drive | `drive.readonly`, `drive.file` |
-| docs | drive scopes + `documents.readonly`, `documents` |
-| sheets | drive scopes + `spreadsheets.readonly`, `spreadsheets` |
-| slides | drive scopes + `presentations.readonly`, `presentations` |
-| calendar | `calendar.calendarlist.readonly`, `calendar.events.freebusy`, `calendar.events.readonly`, `calendar.events` |
-| chat | `chat.spaces.readonly`, `chat.memberships.readonly`, `chat.messages.readonly`, `chat.messages.create`, `chat.users.readstate`, `chat.users.spacesettings` |
+| gmail | `gmail.readonly`, `gmail.compose`, `gmail.modify`, `gmail.settings.basic`, `https://mail.google.com/`, `gmail.drafts`, `gmail.drafts.create`, `gmail.drafts.readonly`, `gmail.labels`, `gmail.labels.create`, `gmail.labels.readonly`, `gmail.messages`, `gmail.messages.delete`, `gmail.messages.modify`, `gmail.messages.readonly`, `gmail.metadata`, `gmail.send`, `gmail.send.self`, `gmail.settings.filters`, `gmail.settings.filters.readonly` |
+| drive | `drive.readonly`, `drive.file`, `drive` |
+| docs | `drive.readonly`, `drive.file`, `documents.readonly`, `documents`, `drive` |
+| sheets | `drive.readonly`, `drive.file`, `spreadsheets.readonly`, `spreadsheets`, `drive` |
+| slides | `drive.readonly`, `drive.file`, `presentations.readonly`, `presentations`, `drive` |
+| calendar | `calendar.calendarlist.readonly`, `calendar.events.freebusy`, `calendar.events.readonly`, `calendar.events`, `calendar`, `calendar.acls`, `calendar.calendarlist`, `calendar.calendars`, `calendar.calendars.readonly`, `calendar.freebusy`, `calendar.readonly`, `calendar.settings.readonly` |
+| chat | `chat.spaces.readonly`, `chat.memberships.readonly`, `chat.messages.readonly`, `chat.messages.create`, `chat.users.readstate`, `chat.users.spacesettings`, `chat.spaces`, `chat.memberships`, `chat.messages`, `chat.users.readstate.readonly` |
 | people | `directory.readonly`, `userinfo.profile`, `contacts.readonly` |
 | tasks | `tasks.readonly`, `tasks` |
 
-These are the scopes in Google's guide, 27 distinct (`gmail.settings.basic`, needed only for Gmail's `create_filter`, was added after general availability). `gmail.modify` and `calendar.events` are write scopes: with them Gmail's trash, spam and label tools and Calendar's create, update and delete tools work, and Google asks for confirmation before high-impact calls. A tool that still fails with `insufficient_scope` needs its scope added to `SERVERS` in `claude_setup.sh` and the consent screen, the script re-run, and that server signed in again.
+These are every scope each server advertises (`scopes_supported` in its protected-resource metadata), 56 distinct, which include all of Google's guide; `https://mail.google.com/` and `gmail.messages.delete` allow permanent deletion. `gmail.modify` and `calendar.events` are write scopes: with them Gmail's trash, spam and label tools and Calendar's create, update and delete tools work, and Google asks for confirmation before high-impact calls. A tool that still fails with `insufficient_scope` needs its scope added to `SERVERS` in `claude_setup.sh` and the consent screen, the script re-run, and that server signed in again.
 
 ### claude.ai and Claude Desktop
 

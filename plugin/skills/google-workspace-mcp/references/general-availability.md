@@ -66,7 +66,7 @@ retention window and when access is revoked.
 | Chat adds `chat.users.spacesettings` | pinned scopes, consent screen |
 | Gmail adds `gmail.settings.basic`, for `create_filter` only (in the guide by 2026-11-29) | pinned scopes; on 2026-11-29 Google granted it with the Internal consent screen not yet listing it (tokeninfo shows all four Gmail scopes) |
 
-That makes 27 distinct scopes across the nine servers. 26 checked 2026-11-24 on
+Since 2026-11-29 `claude_setup.sh` pins every scope each server advertises (`scopes_supported`), 56 distinct, a superset of these; Google granted all 56 with the Internal consent screen listing only the guide's. The guide's set alone is 27 distinct scopes across the nine servers. 26 checked 2026-11-24 on
 the Data Access page (both pages of the sensitive table): all 26 present, plus
 `calendar.readonly` for the separate Universal Search setup.
 
