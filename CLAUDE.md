@@ -21,6 +21,7 @@ This workspace connects Claude Code to the Google Workspace remote MCP servers (
 
 ## Commands
 
+- `make install` installs the plugin from this checkout (adds the local marketplace, reinstalls at user scope; does not touch MCP tokens).
 - `make check` runs `lint` (shellcheck, ruff), `validate` (both `claude plugin validate`) and `manifest`; `make probe` and `make test` reach Google and stay out of it.
 
 ## Conventions
