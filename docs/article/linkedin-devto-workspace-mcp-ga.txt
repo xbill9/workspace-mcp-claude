@@ -1,0 +1,16 @@
+Google Workspace MCP Is Generally Available: What Changed for Claude Code
+
+Google made the Workspace MCP servers generally available on November 24, 2026. What was added (Tasks, 21 tools, new scopes), what changed (agent OAuth clients, confirmation prompts, quota dates), and a Claude Code setup whose sign-ins now renew on their own.
+
+What is in it:
+
+- 🟢 9 of 9 servers pass a read-only test, including the new Tasks server.
+- 🟢 90 tools, up from 69 on launch day: Gmail gained send, reply, forward and filters; Drive gained update, trash and shared drives; Sheets and Chat gained three and five.
+- 🟢 Every sign-in holds a refresh token, and a forced expiry renewed with no browser while the other servers stayed valid.
+- 🟢 56 scopes pinned and all granted, the guide's set plus everything each server advertises.
+
+dev.to (Google Developer Experts): https://dev.to/gde/google-workspace-mcp-is-generally-available-what-changed-for-claude-code-59km
+Medium: https://medium.com/@xbill999/google-workspace-mcp-is-generally-available-what-changed-for-claude-code-c0dd0488aa41
+Substack: https://xbill9.substack.com/p/google-workspace-mcp-is-generally
+Companion article: https://dev.to/gde/mcp-configuration-for-google-workspace-with-claude-code-11om
+GitHub: https://github.com/xbill9/workspace-mcp-claude

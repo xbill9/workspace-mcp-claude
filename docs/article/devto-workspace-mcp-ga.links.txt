@@ -1,6 +1,8 @@
 # Links for the LinkedIn post of devto-workspace-mcp-ga.md
 devto-gde = https://dev.to/gde/google-workspace-mcp-is-generally-available-what-changed-for-claude-code-59km
-medium = PENDING
+medium = https://medium.com/@xbill999/google-workspace-mcp-is-generally-available-what-changed-for-claude-code-c0dd0488aa41
 companion = https://dev.to/gde/mcp-configuration-for-google-workspace-with-claude-code-11om
 repo = https://github.com/xbill9/workspace-mcp-claude
-substack = PENDING
+substack = https://xbill9.substack.com/p/google-workspace-mcp-is-generally
+linkedin-article = https://www.linkedin.com/pulse/google-workspace-mcp-generally-available-what-changed-william-mclean-oz1rc/
+linkedin = https://www.linkedin.com/feed/update/urn:li:activity:7533591238382452738/
