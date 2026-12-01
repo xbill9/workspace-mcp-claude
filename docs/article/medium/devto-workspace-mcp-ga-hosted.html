@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="utf-8" />
+  <meta name="generator" content="pandoc 3.11" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes" />
+  <title>Google Workspace MCP Is Generally Available: What Changed for Claude Code</title>
+  <meta name="description" content="Google made the Workspace MCP servers generally available on November 24, 2026. What was added (Tasks, 21 tools, new scopes), what changed (agent OAuth clients, confirmation prompts, quota dates), and a Claude Code setup whose sign-ins now renew on their own." />
+  <style>
+    /* Default styles provided by pandoc.
+    ** See https://pandoc.org/MANUAL.html#variables-for-html for config info.
+    */
+    html {
+      color: #1a1a1a;
+      background-color: #fdfdfd;
+    }
+    body {
+      margin: 0 auto;
+      max-width: 36em;
+      padding-left: 50px;
+      padding-right: 50px;
+      padding-top: 50px;
+      padding-bottom: 50px;
+      hyphens: auto;
+      overflow-wrap: break-word;
+      text-rendering: optimizeLegibility;
+      font-kerning: normal;
+    }
+    @media (max-width: 600px) {
+      body {
+        font-size: 0.9em;
+        padding: 12px;
+      }
+      h1 {
+        font-size: 1.8em;
+      }
+    }
+    @media print {
+      html {
+        background-color: white;
+      }
+      body {
+        background-color: transparent;
+        color: black;
+      }
+      p, h2, h3 {
+        orphans: 3;
+        widows: 3;
+      }
+      h2, h3, h4 {
+        page-break-after: avoid;
+      }
+    }
+    p {
+      margin: 1em 0;
+    }
+    a {
+      color: #1a1a1a;
+    }
+    a:visited {
+      color: #1a1a1a;
+    }
+    img {
+      max-width: 100%;
+    }
+    svg {
+      height: auto;
+      max-width: 100%;
+    }
+    h1, h2, h3, h4, h5, h6 {
+      margin-top: 1.4em;
+    }
+    h5, h6 {
+      font-size: 1em;
+      font-style: italic;
+    }
+    h6 {
+      font-weight: normal;
+    }
+    ol, ul {
+      padding-left: 1.7em;
+      margin-top: 1em;
+    }
+    li > ol, li > ul {
+      margin-top: 0;
+    }
+    blockquote {
+      margin: 1em 0 1em 1.7em;
+      padding-left: 1em;
+      border-left: 2px solid #e6e6e6;
+      color: #606060;
+    }
+    code {
+      white-space: pre-wrap;
+      font-family: Menlo, Monaco, Consolas, 'Lucida Console', monospace;
+      font-size: 85%;
+      margin: 0;
+      hyphens: manual;
+    }
+    pre {
+      margin: 1em 0;
+      overflow: auto;
+    }
+    pre code {
+      padding: 0;
+      overflow: visible;
+      overflow-wrap: normal;
+    }
+    .sourceCode {
+     background-color: transparent;
+     overflow: visible;
+    }
+    hr {
+      border: none;
+      border-top: 1px solid #1a1a1a;
+      height: 1px;
+      margin: 1em 0;
+    }
+    table {
+      margin: 1em 0;
+      border-collapse: collapse;
+      width: 100%;
+      overflow-x: auto;
+      display: block;
+      font-variant-numeric: lining-nums tabular-nums;
+    }
+    table caption {
+      margin-bottom: 0.75em;
+    }
+    tbody {
+      margin-top: 0.5em;
+      border-top: 1px solid #1a1a1a;
+      border-bottom: 1px solid #1a1a1a;
+    }
+    th {
+      border-top: 1px solid #1a1a1a;
+      padding: 0.25em 0.5em 0.25em 0.5em;
+    }
+    td {
+      padding: 0.125em 0.5em 0.25em 0.5em;
+    }
+    header {
+      margin-bottom: 4em;
+      text-align: center;
+    }
+    #TOC li {
+      list-style: none;
+    }
+    #TOC ul {
+      padding-left: 1.3em;
+    }
+    #TOC > ul {
+      padding-left: 0;
+    }
+    #TOC a:not(:hover) {
+      text-decoration: none;
+    }
+    span.smallcaps{font-variant: small-caps;}
+    div.columns{display: flex; gap: 1.5em;}
+    div.column{flex: auto;}
+    @media screen {
+    div.columns{gap: min(4vw, 1.5em);}
+    div.column{overflow-x: auto;}
+    }
+    div.hanging-indent{margin-left: 1.5em; text-indent: -1.5em;}
+    /* The extra [class] is a hack that increases specificity enough to
+       override a similar rule in reveal.js */
+    ul.task-list[class]{list-style: none;}
+    ul.task-list li input[type="checkbox"] {
+      font-size: inherit;
+      width: 0.8em;
+      margin: 0 0.8em 0.2em -1.6em;
+      vertical-align: middle;
+    }
+  </style>
+  <style>
+    body{font-family:-apple-system,'Segoe UI',Roboto,'Liberation Sans',Arial,sans-serif;
+         font-size:18px;line-height:1.58;max-width:42em;color:#242424;}
+    h1,h2,h3,h4{font-weight:700;line-height:1.25;margin-top:1.8em;}
+    h4{font-size:1.25em;}
+    img{max-width:100%;height:auto;display:block;margin:1.6em 0;}
+    pre{background:#f7f7f7;border:1px solid #e6e6e6;border-radius:4px;
+        padding:12px 14px;overflow-x:auto;font-size:14px;line-height:1.45;}
+    code{font-family:'Liberation Mono',Menlo,Consolas,monospace;}
+    :not(pre)>code{background:#f2f2f2;padding:1px 5px;border-radius:3px;font-size:.9em;}
+    blockquote{border-left:3px solid #ddd;margin-left:0;padding-left:1em;color:#555;}
+    hr{border:0;border-top:1px solid #e6e6e6;margin:2.4em 0;}
+  </style>
+</head>
+<body>
+<p>This article provides a step by step update of the Google Workspace
+remote MCP servers with Claude Code for general availability. It covers
+what Google added and changed on November 24, 2026, and walks the Claude
+Code setup through each change, from the OAuth client to a read-only
+test of all nine servers.</p>
+<figure><img src="https://raw.githubusercontent.com/xbill9/workspace-mcp-claude/main/docs/article/medium/img/devto-cover-ga.288295f4.jpg" alt="Google Workspace MCP Is Generally Available: What Changed for Claude Code" /></figure>
+<p><a
+href="https://github.com/xbill9/workspace-mcp-claude">https://github.com/xbill9/workspace-mcp-claude</a></p>
+<p><strong>Gmail, Drive, Docs, Sheets, Slides, Calendar, Chat and the
+new Tasks server are generally available. The servers now list 90 tools,
+21 more than on launch day, and Claude Code keeps all nine signed in
+with a refresh token, so the hourly sign-in is gone.</strong></p>
+<hr />
+<h4 id="didnt-you-already-do-this">Didn't You Already Do This?</h4>
+<p>Yes! The setup and its two sign-in limits were covered in October,
+during the Developer Preview:</p>
+<p><a
+href="https://dev.to/gde/mcp-configuration-for-google-workspace-with-claude-code-11om">MCP
+Configuration for Google Workspace with Claude Code</a></p>
+<p><a
+href="https://dev.to/gde/debugging-claude-code-and-google-mcp-quirks-8bd">Debugging
+Claude Code and Google MCP Quirks</a></p>
+<p>This one covers general availability: the new server, the new tools
+and scopes, the new requirements on the OAuth client, and a fix for the
+hourly sign-in that works with the current Claude Code.</p>
+<hr />
+<h4 id="what-went-ga-on-november-24">What Went GA on November 24?</h4>
+<p>Google's release notes for November 24, 2026 carry one entry per
+server. Each reads the same way:</p>
+<blockquote>
+<p>The Gmail Model Context Protocol (MCP) server is now generally
+available. It might take up to 10 days to become available for your
+account.</p>
+</blockquote>
+<p>The same entry appears for Drive, Docs, Sheets, Slides, Calendar,
+Chat and Tasks. People has no general-availability entry and stays in
+the Developer Preview. Chat's entry adds that "Select tools, including
+membership and notification settings tools, remain in the Google
+Workspace Developer Preview Program."</p>
+<hr />
+<h4 id="what-changed">What Changed?</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/workspace-mcp-claude/main/docs/article/medium/img/devto-workspace-mcp-ga-table-1.png"
+alt="Table: Area, Developer Preview, General availability" /></p>
+<p>All of it comes from Google's release notes and configuration guide.
+The tool lists grew after launch day too; they are covered below.</p>
+<hr />
+<h4 id="the-dates-that-matter">The Dates That Matter</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/workspace-mcp-claude/main/docs/article/medium/img/devto-workspace-mcp-ga-table-2.png"
+alt="Table: Date, What happens" /></p>
+<p>From the release notes: "MCP is required when AI agents or similar
+access tools obtain data from Google Workspace APIs, and starting
+February 1, 2027, AI agents calling REST APIs directly are limited to
+Standard Tier quotas regardless of tier."</p>
+<hr />
+<h4 id="at-this-point-you-should-have">At This Point You Should
+Have…</h4>
+<ul>
+<li>A Google Cloud project with the Workspace APIs and their MCP
+services enabled</li>
+<li>An OAuth consent screen and a Web application OAuth client with
+<code>http://localhost:8765/callback</code> as a redirect URI</li>
+<li>Claude Code installed, and the repository cloned</li>
+</ul>
+<pre class="bash"><code>git clone https://github.com/xbill9/workspace-mcp-claude
+cd workspace-mcp-claude
+claude --version
+2.1.332 (Claude Code)</code></pre>
+<hr />
+<h4 id="step-1--mark-the-oauth-client-as-an-ai-agent">Step 1 — Mark the
+OAuth Client as an AI Agent</h4>
+<p>Google's guide adds one checkbox to the OAuth client: "Verify that
+Use this client for an AI-powered agent is selected."</p>
+<p>Open <strong>Google Auth Platform → Clients</strong>, open the Web
+application client, tick the box and save. When the client also serves
+non-agent features, Google's guide says to create a separate OAuth
+client for the agent.</p>
+<hr />
+<h4 id="step-2--enable-tasks">Step 2 — Enable Tasks</h4>
+<p>Tasks is a new API and a new MCP service. <code>init.sh</code>
+enables both, along with the eight from before:</p>
+<pre class="bash"><code>./init.sh</code></pre>
+<p>The server URL is
+<code>https://tasksmcp.googleapis.com/mcp/v1</code>, with the scopes
+<code>tasks.readonly</code> and <code>tasks</code>.</p>
+<hr />
+<h4 id="step-3--publish-the-offline-sign-in-metadata">Step 3 — Publish
+the Offline Sign-In Metadata</h4>
+<p>Claude Code builds the Google sign-in URL from the authorization
+server's metadata and adds its own parameters to
+<code>authorization_endpoint</code>. Pointing a server's
+<code>oauth.authServerMetadataUrl</code> at a copy of Google's metadata
+whose endpoint already carries
+<code>access_type=offline&amp;prompt=consent</code> adds the two
+parameters Google needs before it issues a refresh token.</p>
+<p><code>oauth_metadata.sh</code> fetches Google's metadata, adds the
+parameters, publishes the copy as a public Cloud Storage object and
+records its URL:</p>
+<pre class="bash"><code>GOOGLE_CLOUD_PROJECT=&lt;project&gt; ./oauth_metadata.sh
+authorization_endpoint: https://accounts.google.com/o/oauth2/v2/auth?access_type=offline&amp;prompt=consent
+Copying file:///tmp/tmp.CHhIkxisZE/google-offline.json to gs://&lt;project&gt;-oauth-metadata/google-offline.json
+Published https://storage.googleapis.com/&lt;project&gt;-oauth-metadata/google-offline.json
+Saved to ~/oauth_metadata_url.txt. Next: ./claude_setup.sh, then sign each server in once.</code></pre>
+<p>The file is Google's public OpenID configuration with one field
+changed, so it holds nothing secret.</p>
+<hr />
+<h4 id="step-4--register-the-servers-with-every-scope">Step 4 — Register
+the Servers With Every Scope</h4>
+<p><code>claude_setup.sh</code> registers each server with
+<code>claude mcp add-json --client-secret</code>, pins its scopes, and
+sets <code>authServerMetadataUrl</code> from
+<code>~/oauth_metadata_url.txt</code>. Server names on the command line
+re-register only those servers:</p>
+<pre class="bash"><code>./claude_setup.sh gmail drive docs sheets slides calendar chat
+Refresh tokens: on (authServerMetadataUrl https://storage.googleapis.com/&lt;project&gt;-oauth-metadata/google-offline.json)
+Added http MCP server gmail to user config
+Added http MCP server drive to user config
+Added http MCP server docs to user config
+Added http MCP server sheets to user config
+Added http MCP server slides to user config
+Added http MCP server calendar to user config
+Added http MCP server chat to user config</code></pre>
+<p>Re-registering a server deletes its stored token and leaves the other
+servers signed in. With no names, the script registers all nine plus the
+Workspace developer documentation server.</p>
+<hr />
+<h4 id="step-5--check-the-sign-in-url">Step 5 — Check the Sign-In
+URL</h4>
+<p>Claude Code 2.1.332's sign-in URL for a server registered without the
+metadata copy:</p>
+<pre class="text"><code>response_type = code
+client_id = &lt;client id&gt;
+code_challenge_method = S256
+redirect_uri = http://localhost:3118/callback
+scope = https://www.googleapis.com/auth/directory.readonly https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/contacts.readonly
+resource = https://people.googleapis.com/mcp</code></pre>
+<p>And for a server registered with it:</p>
+<pre class="text"><code>access_type = [&#39;offline&#39;]
+prompt = [&#39;consent&#39;]
+response_type = [&#39;code&#39;]
+client_id = [&#39;&lt;client id&gt;&#39;]
+code_challenge_method = [&#39;S256&#39;]
+redirect_uri = [&#39;http://localhost:8765/callback&#39;]
+scope = [&#39;https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/gmail.modify&#39;]</code></pre>
+<p>The first one also shows a random callback port, 3118, because that
+registration had no <code>callbackPort</code>.
+<code>claude_setup.sh</code> pins 8765, which is the redirect URI the
+OAuth client lists.</p>
+<hr />
+<h4 id="step-6--sign-in-once">Step 6 — Sign In Once</h4>
+<p>Sign each re-registered server in with <code>/mcp</code> in Claude
+Code, or from the shell:</p>
+<pre class="bash"><code>claude mcp login gmail</code></pre>
+<p>Google shows the full permissions page each time, because the
+metadata copy asks for <code>prompt=consent</code>. Each sign-in stores
+a refresh token beside the access token.</p>
+<hr />
+<h4 id="step-7--check-the-tokens">Step 7 — Check the Tokens</h4>
+<p><code>mcp_status.sh --verify</code> asks Google about every stored
+token:</p>
+<pre class="bash"><code>./mcp_status.sh --verify
+server    registered  token    min left  refresh
+gmail     yes         valid          56  yes
+drive     yes         valid          56  yes
+docs      yes         valid          56  yes
+sheets    yes         valid          56  yes
+slides    yes         valid          56  yes
+calendar  yes         valid          56  yes
+chat      yes         valid          56  yes
+people    yes         valid          60  yes
+tasks     yes         valid          60  yes
+ 
+9 of 9 servers hold a token Google accepts.</code></pre>
+<p>Every row has a refresh token. During the Developer Preview, every
+row read <code>no</code>.</p>
+<hr />
+<h4 id="step-8--force-a-renewal">Step 8 — Force a Renewal</h4>
+<p>Setting a token's stored expiry one minute into the past makes Claude
+Code renew it on the next call. Tokens are shown as the first 10 hex
+digits of their SHA-256:</p>
+<pre class="text"><code>expire gmail access 5beafb9b0e refresh 59735787ec left_min -1
+expire drive access f892980ae6 refresh e49e4f148f left_min -1
+gmail     PASS               1    0  list_labels
+drive     PASS               4    0  list_recent_files, search_files
+ 
+2 of 2 servers passed.
+show gmail access 72d0413e03 refresh 59735787ec left_min 59
+show drive access 92ff1ba36b refresh e49e4f148f left_min 59</code></pre>
+<p>Both servers got a new access token on the same refresh token, with
+no browser. <code>mcp_status.sh --verify</code> straight afterwards
+showed the seven servers that were not renewed still valid, so a renewal
+on one server leaves the others signed in.</p>
+<hr />
+<h4 id="step-9--test-every-server">Step 9 — Test Every Server</h4>
+<p><code>mcp_test.sh</code> runs one headless Claude Code session that
+makes a read-only call per server and grades each from the tool
+result:</p>
+<pre class="bash"><code>./mcp_test.sh
+server    result            ok  err  tools
+gmail     PASS               1    0  list_labels
+drive     PASS               4    0  list_recent_files, search_files
+docs      PASS               1    0  read_doc
+sheets    PASS               1    0  get_spreadsheet
+slides    PASS               1    0  read_presentation
+calendar  PASS               1    0  list_calendars
+chat      PASS               1    0  search_conversations
+people    PASS               1    0  get_user_profile
+tasks     PASS               1    0  list_task_lists
+ 
+9 of 9 servers passed.</code></pre>
+<hr />
+<h4 id="what-tools-were-added">What Tools Were Added?</h4>
+<p><code>mcp_probe.sh</code> reads each server's tool list without
+credentials:</p>
+<pre class="text"><code>server    2026-07-28  legacy init  tools
+gmail     yes         2025-11-25   30
+drive     yes         2025-11-25   15
+docs      yes         2025-11-25   2
+sheets    yes         2025-11-25   9
+slides    yes         2025-11-25   4
+calendar  yes         2025-11-25   9
+chat      yes         2025-11-25   9
+people    no          2025-11-25   3
+tasks     yes         2025-11-25   9
+ 
+8 of 9 servers advertise 2026-07-28; 90 tools in total.</code></pre>
+<p>Against the lists read on 2026-11-24, four servers gained tools and
+none lost any:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/workspace-mcp-claude/main/docs/article/medium/img/devto-workspace-mcp-ga-table-3.png"
+alt="Table: Server, Tools, Added" /></p>
+<p>Docs, Slides, Calendar, People and Tasks are unchanged. Chat's five
+new tools are the membership and notification-settings tools that stay
+in the Developer Preview.</p>
+<hr />
+<h4 id="which-scopes-changed">Which Scopes Changed?</h4>
+<p>Google's guide added four scopes since the Developer Preview: Gmail
+<code>gmail.modify</code> and <code>gmail.settings.basic</code>,
+Calendar <code>calendar.events</code>, and Chat
+<code>chat.users.spacesettings</code>. The guide marks
+<code>gmail.settings.basic</code> as "required only when calling
+<code>create_filter</code>".</p>
+<p>Each server also lists scopes of its own in its protected-resource
+metadata (<code>scopes_supported</code>), and that list is longer than
+the guide's:</p>
+<p><img src="https://raw.githubusercontent.com/xbill9/workspace-mcp-claude/main/docs/article/medium/img/devto-workspace-mcp-ga-table-4.png"
+alt="Table: Server, Guide, Advertised, Pinned, Granted" /></p>
+<p><code>claude_setup.sh</code> pins the guide's scopes plus every
+advertised one, 56 distinct. <strong>Granted</strong> is Google's
+token-info answer for the stored access token. Gmail's advertised list
+includes full mailbox access, <code>https://mail.google.com/</code>, and
+<code>gmail.messages.delete</code>.</p>
+<hr />
+<h4 id="confirmation-prompts-for-high-impact-calls">Confirmation Prompts
+for High-Impact Calls</h4>
+<p>Each GA server, in the release notes' words, "supports user approvals
+through MCP form elicitation on /mcp/v1 and offers the /mcp/v1self
+endpoint for MCP hosts that don't support form elicitation."</p>
+<p>Claude Code's MCP client adds
+<code>elicitation: {form: {}, url: {}}</code> to the capabilities it
+sends, so the setup keeps <code>/mcp/v1</code>. The calls in
+<code>mcp_test.sh</code> are read-only, and a confirmation prompt was
+not exercised for this article.</p>
+<hr />
+<h4
+id="known-issue-signing-a-working-server-in-again-still-revokes-every-server">Known
+Issue: Signing a Working Server In Again Still Revokes Every Server</h4>
+<p>Starting a new sign-in for a server whose token still works makes
+Claude Code revoke that token, and Google revokes the whole grant for
+the OAuth client, which all nine servers share.</p>
+<p>With refresh tokens, a server needs a new sign-in only after its
+scopes change. Re-register it first with
+<code>./claude_setup.sh &lt;server&gt;</code>: that deletes the stored
+token, so the new sign-in has nothing to revoke.</p>
+<hr />
+<h4 id="mag_right-tip-the-metadata-copy-must-stay-reachable">🔎 Tip: The
+Metadata Copy Must Stay Reachable</h4>
+<p>Claude Code fetches the metadata copy at every renewal as well as at
+sign-in. With the copy unreachable, a Gmail call hung until it was
+stopped at 150 seconds and the token was not renewed. Keep the Cloud
+Storage object in place for as long as the servers point at it.</p>
+<hr />
+<h4 id="mag_right-tip-change-scopes-one-server-at-a-time">🔎 Tip: Change
+Scopes One Server at a Time</h4>
+<p><code>./claude_setup.sh &lt;server&gt; ...</code> re-registers only
+the named servers. Before the scope change in this article, Gmail,
+Drive, Docs, Sheets, Slides, Calendar and Chat were re-registered and
+signed in, while People and Tasks kept the tokens they had.</p>
+<hr />
+<h4 id="mag_right-tip-an-open-session-needs-a-reconnect">🔎 Tip: An Open
+Session Needs a Reconnect</h4>
+<p>A server registered while a Claude Code session is running does not
+appear in that session. Open <code>/mcp</code>, select the server and
+reconnect; new sessions load it on their own.</p>
+<hr />
+<h4 id="compare-and-contrast">Compare and Contrast</h4>
+<p><img src="https://raw.githubusercontent.com/xbill9/workspace-mcp-claude/main/docs/article/medium/img/devto-workspace-mcp-ga-table-5.png"
+alt="Table: Developer Preview setup, GA setup" /></p>
+<hr />
+<h4 id="so-which-one">So, Which One?</h4>
+<p>For a single user who works in Claude Code every day, the GA setup
+with the metadata copy: nine servers, one sign-in each, and no hourly
+prompt.</p>
+<p>On scopes, pin the guide's set for least privilege, and pin every
+advertised scope when you want every tool to work without an
+<code>insufficient_scope</code> error. The Gmail set then includes
+<code>https://mail.google.com/</code> and
+<code>gmail.messages.delete</code>.</p>
+<hr />
+<h4 id="summary">Summary</h4>
+<p>The goal of this article was to bring the Claude Code setup for the
+Google Workspace MCP servers up to general availability. The key to the
+solution was a copy of Google's OAuth metadata that asks for offline
+access, which gives every server a refresh token. The results were:</p>
+<ul>
+<li>🟢 <strong>9 of 9 servers pass</strong> a read-only test, including
+the new Tasks server.</li>
+<li>🟢 <strong>90 tools</strong>, up from 69 on launch day: Gmail gained
+send, reply, forward and filters; Drive gained update, trash and shared
+drives; Sheets and Chat gained three and five.</li>
+<li>🟢 <strong>Every sign-in holds a refresh token</strong>, and a
+forced expiry renewed with no browser while the other servers stayed
+valid.</li>
+<li>🟢 <strong>56 scopes pinned and all granted</strong>, the guide's
+set plus everything each server advertises.</li>
+<li>⚠️ <strong>The metadata copy must stay reachable</strong>, because
+Claude Code fetches it at every renewal.</li>
+<li>⚠️ <strong>People stays in the Developer Preview</strong>, as do
+Chat's membership and notification-settings tools.</li>
+<li>❌ <strong>Signing a working server in again still revokes every
+server's token</strong>; re-register the server first.</li>
+</ul>
+<p>Scope: one Google Workspace account, one Google Cloud project with an
+Internal consent screen and one Web application OAuth client shared by
+all nine servers, Claude Code 2.1.332 on Linux, checked on 2026-11-29.
+Tool lists come from the servers' <code>tools/list</code>, granted
+scopes from Google's token-info endpoint, and release dates from
+Google's release notes and configuration guide as fetched that day. A
+form-elicitation prompt was not exercised.</p>
+<p>The strategy for using MCP with Google Workspace from Claude Code was
+validated with an incremental step by step approach.</p>
+<hr />
+<h4 id="references">References</h4>
+<ul>
+<li><a
+href="https://github.com/xbill9/workspace-mcp-claude">workspace-mcp-claude
+| GitHub</a></li>
+<li><a
+href="https://developers.google.com/workspace/guides/configure-mcp-servers">Configure
+the Google Workspace MCP servers | Google for Developers</a></li>
+<li><a
+href="https://developers.google.com/workspace/release-notes">Google
+Workspace release notes | Google for Developers</a></li>
+<li><a href="https://code.claude.com/docs/en/mcp">Connect Claude Code to
+tools via MCP | Claude Code Docs</a></li>
+<li><a
+href="https://dev.to/gde/mcp-configuration-for-google-workspace-with-claude-code-11om">MCP
+Configuration for Google Workspace with Claude Code | dev.to</a></li>
+<li><a
+href="https://dev.to/gde/debugging-claude-code-and-google-mcp-quirks-8bd">Debugging
+Claude Code and Google MCP Quirks | dev.to</a></li>
+</ul>
+</body>
+</html>
