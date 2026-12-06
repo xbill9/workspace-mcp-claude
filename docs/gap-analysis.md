@@ -36,7 +36,7 @@ Sources for Google's wording:
 | 7 | "least-privilege scopes" (WB) | Three scope lists: Guide 27, servers' `scopes_supported` 56, consent screen whatever was pasted. An Internal consent screen granted all 56 while listing 27 (2026-11-29). Quick setup has no scope list. Nothing announces new scopes; `mcp_scopes.py diff` exists because of that. | Google |
 | 8 | (GA rollout) | Two enables per product (17 services). The Guide's enable-API link omits `tasks.googleapis.com`. gcloud also offers `classroommcp` and `workspacemcp` services that the Guide does not set up. The Guide changed between 2026-11-24 and 2026-12-01. | Google |
 | 9 | (errors) | A client without the agent checkbox gets "a generic invalid token error" (Guide). Revoked servers still show `✔ Connected` in `claude mcp list`, because most answer `tools/list` without a token. | Google (error text); Anthropic (status) |
-| 10 | "admins to manage agent access in the admin console just like traditional apps" (WU) | Not tested here. WU also says "we will roll out more granular agent policies and controls", and WB lists Gmail AI access restrictions as coming. Client-side, scopes can be audited (`mcp_scopes.py audit`) but not enforced. | Google |
+| 10 | "admins to manage agent access in the admin console just like traditional apps" (WU) | Observed 2026-12-06 (below): the console's **Agent access controls** list shows 9 agents, all Agent Platform agents; the AI-agent-flagged Claude Code client is absent, and the page sends "all other connections" to App access control, where it is one of 108 apps with nothing marking it as an agent. Its OAuth log events record "By an agent" = False. The confirmation rules ("User review for external agents") exist and are set per org unit. | Google |
 
 ## Effort, counted
 
@@ -69,8 +69,34 @@ Sources for Google's wording:
   follows the MCP spec has no signal to send it.
 - **"Use the Workspace CLI."** A different product with its own sign-in; not
   measured here.
-- **"Admins have controls."** Announced, partly "coming"; not measured here.
-  Developers installing for themselves still face 1–9.
+- **"Admins have controls."** Some exist (confirmation rules, per-client
+  access with a scope list); the agent inventory and the audit log's agent
+  columns do not cover an MCP client's OAuth client (below). Developers
+  installing for themselves still face 1–9.
+
+## The admin side, observed 2026-12-06
+
+Read in the Google Admin console of the `glitnir.com` organization as a super
+admin; nothing was changed.
+
+| Where | What is there | Claude Code's client |
+|---|---|---|
+| AI and agents → Agent access controls → Manage agents | 9 active agents, all "Personal agent" with `spiffe://agents.global.org-…/aiplatform/…` IDs (Cloud Operator, Personal Agents); the Type filter offers only "Studio flow". The page: "To manage Workspace data access for all other connections, go to App access control." | ❌ not listed, although its OAuth client has **Use this client for an AI-powered agent** ticked |
+| AI and agents → Settings → External agent access | One setting: **Agent attribution** (BETA): attribute to agent or user by context (selected), always to the user, or always to the agent. No allow or block switch. | applies to "external agents"; which clients count was not shown |
+| AI and agents → Settings → User review for external agents | External collaboration, Internal collaboration, External data access: "Require user approval, Except when user always allows", ON. Internal data access: Allow. Settable per org unit or group. | these are the server-side confirmation prompts (form elicitation) |
+| Security → API controls → App access control | 108 accessed apps. Four OAuth clients of the setup project are listed separately under the same name, "Workspace MCP Servers", Web, Internal, distinguished only by client ID; Claude Code's is on page 2: "Gmail, Calendar, +6", access "Not configured". Access choices per client and org unit: Trusted, Limited, Specific Google data (a scope list, with "Add more OAuth scopes"), Blocked. | ⚠️ listed like any web app; nothing marks it as an agent. "Specific Google data" is the place an org could enforce a scope policy (not saved, so not tested) |
+| Reporting → Audit and investigation → OAuth log events | New columns: **By an agent**, **Agent ID**, **User approved**. | ❌ its 9 grants (15:12–15:14) and 39 revokes logged "By an agent" = False, Agent ID and User approved empty |
+
+Not checked: the Gmail, Drive and Calendar audit logs for MCP tool calls, where
+agent actions and user confirmations may be recorded.
+
+The same log shows when the sign-ins were lost: 39 Revoke events at
+2026-12-06T14:57:31-05:00, all in one second, from the user's own IP address,
+across three OAuth clients of the setup project (one carrying `cloud-platform`).
+Claude Code revoking a server's token touches only its own client; removing the
+app ("Workspace MCP Servers") from the Google Account's third-party connections
+would remove every client of the project at once. The log does not say which
+happened.
 
 ## What would close most of it
 
@@ -81,6 +107,8 @@ Sources for Google's wording:
 3. One grant per server, or one endpoint for all of Workspace (2, 5).
 4. One published scope list that matches `scopes_supported`, with a changelog (7).
 5. A Claude Code section in the Guide, with the localhost redirect preset (1).
+6. Agent-flagged OAuth clients in the Admin console's agent list and the
+   audit log's agent columns (10).
 
 Evidence: `plugin/skills/google-workspace-mcp/references/install-friction.md`,
 `known-issues.md`, `scopes.md`, `general-availability.md`, and
