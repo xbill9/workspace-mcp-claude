@@ -9,12 +9,17 @@
 #    "Download JSON" button saves (default: newest ~/Downloads/client_secret_*.json).
 #    The ID and secret go to ~/client_id.txt and ~/client_secret.txt (mode 600)
 #    and are never printed.
-# 3. Registers the servers with Claude Code (claude_setup.sh).
-# 4. Signs in to each server (claude mcp login), then lists them.
+# 3. Registers the servers with Claude Code (claude_setup.sh), leaving servers
+#    whose registration is unchanged, and their sign-ins, alone.
+# 4. Signs in only the servers that need it (mcp_status.sh --need-login),
+#    one at a time; claude mcp login opens the browser for each.
 #
-# One-time console steps it cannot do (no public API): the OAuth consent
-# screen scopes, the OAuth client itself, and the Chat app configuration.
-# See references/console-setup.md in the google-workspace-mcp skill.
+# Safe to re-run: a second run with nothing changed signs nothing in.
+#
+# One-time console step it cannot do (gcloud has no command for this kind of
+# OAuth client): Google's Quick setup page, which creates the project, turns
+# on the APIs and makes the OAuth client in one form, plus the Chat app page
+# for sending Chat messages. See references/console-setup.md.
 #
 # Servers are registered for every project (MCP_SCOPE=user). With
 # MCP_SCOPE=local, run it from the project that should get them.
@@ -32,8 +37,6 @@ for arg in "$@"; do
     esac
 done
 
-# Signs in all nine in one pass. Signing a working server in again revokes
-# every server's token (references/known-issues.md), so they go together.
 SERVERS="people gmail drive docs sheets slides calendar chat tasks"
 
 # --- 1. APIs ---------------------------------------------------------------
@@ -92,7 +95,9 @@ print(f"Saved client {client['client_id'].split('-')[0]}-… to ~/client_id.txt 
 EOF
 elif [ ! -f "$HOME/client_id.txt" ] || [ ! -f "$HOME/client_secret.txt" ]; then
     echo "Error: no OAuth client found."
-    echo "Download the client JSON from Google Auth Platform > Clients and re-run,"
+    echo "Create one with Google's Quick setup (one page: project, APIs, client):"
+    echo "  https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true"
+    echo "Add the redirect URI http://localhost:${CALLBACK_PORT:-8765}/callback, download the client JSON and re-run,"
     echo "or pass its path: ./bootstrap.sh path/to/client_secret.json"
     echo "On ChromeOS, share Downloads with Linux (Files app: right-click Downloads >"
     echo "Share with Linux) or move the file into Linux files."
@@ -105,8 +110,12 @@ fi
 "$SCRIPT_DIR/claude_setup.sh" || exit 1
 
 # --- 4. Sign in --------------------------------------------------------------
+# Only servers with no usable token: signing in a server whose token still
+# works revokes every server's token (references/known-issues.md).
 if [ "$DO_LOGIN" = 1 ]; then
-    for s in $SERVERS; do
+    NEED=$("$SCRIPT_DIR/mcp_status.sh" --need-login)
+    [ -z "$NEED" ] && echo "" && echo "Every server already holds a working sign-in."
+    for s in $NEED; do
         echo ""
         echo "=== Sign in: $s"
         claude mcp login "$s" || echo "Sign-in for $s did not finish; retry with: claude mcp login $s"

@@ -22,6 +22,20 @@ must stay served over https. Re-running `claude_setup.sh` deletes the stored
 tokens, so every server needs one sign-in afterwards. Not yet measured:
 whether renewing one server's token affects another's.
 
+Since 2026-12-06 `claude_setup.sh` defaults to the copy committed at
+`plugin/oauth/google-offline.json`, served from GitHub
+(`raw.githubusercontent.com`), so no bucket is needed; `oauth_metadata.sh`
+remains for a self-hosted copy. A test server pointed at the GitHub URL got a
+sign-in URL with `access_type=offline` and `prompt=consent`; a renewal through
+it has not been measured yet. `claude_setup.sh` now leaves unchanged servers
+registered, so re-running it no longer deletes their tokens.
+
+Also 2026-12-06: Google's authorization endpoint accepted
+`gmail.readonly offline_access` (it redirected to sign-in, where
+`bogus_scope_xyz` got `invalid_scope`). The guide says `offline_access` is a
+way to get a refresh token. Not measured: whether a completed sign-in with it
+returns one, which would make the metadata copy unnecessary.
+
 Without the metadata copy, the limit below still applies.
 
 Google returns an access token and no refresh token, so Claude Code cannot

@@ -19,12 +19,12 @@ Then ask Claude Code something like *"connect my Gmail and Drive to Claude Code"
 
 Two limits, measured on 2026-10-04 and 2026-10-06 with Claude Code 2.1.289 and 2.1.291 and one OAuth client shared by all eight servers. Details and evidence: [`known-issues.md`](plugin/skills/google-workspace-mcp/references/known-issues.md). Every other quirk seen during setup (sign-in pages, servers, Claude Code, Cloud console, environment) is catalogued in [`quirks.md`](plugin/skills/google-workspace-mcp/references/quirks.md).
 
-- 🟢 **Sign-ins renew on their own** once `./oauth_metadata.sh` has run. Claude Code's authorization request has no `access_type=offline`, so by default Google issues no refresh token and a sign-in lasts about an hour. `oauth_metadata.sh` publishes Google's OAuth metadata with `access_type=offline&prompt=consent` in its authorization endpoint, to a public Cloud Storage object, and `claude_setup.sh` points each server's `authServerMetadataUrl` at it. Claude Code fetches that object at every renewal, so keep it served.
+- 🟢 **Sign-ins renew on their own.** Claude Code's authorization request has no `access_type=offline`, so by default Google issues no refresh token and a sign-in lasts about an hour. [`plugin/oauth/google-offline.json`](plugin/oauth/google-offline.json) is Google's OAuth metadata with `access_type=offline&prompt=consent` in its authorization endpoint, and `claude_setup.sh` points each server's `authServerMetadataUrl` at its GitHub raw URL. Claude Code fetches it at every renewal. `oauth_metadata.sh` publishes your own copy to Cloud Storage instead, if you would rather not depend on GitHub.
 - ⚠️ **Signing a working server in again revokes every server's token.** Claude Code revokes the server's old token, and Google revokes the whole grant for the OAuth client the nine servers share. Revoking a single Drive token took Gmail with it; a sign-in on its own revokes nothing. `claude mcp list` keeps showing `✔ Connected`, and in a session the revoked servers' tools are simply missing.
 
 To work with them:
 
-- 🟢 Sign all nine in together, in any order, once their tokens have expired, then run `./mcp_status.sh --verify` and `./mcp_test.sh`. `bootstrap.sh` does this.
+- 🟢 `make setup` (`bootstrap.sh`) signs in only the servers that need it (`./mcp_status.sh --need-login`), so a re-run never revokes a working sign-in. Then `./mcp_test.sh`.
 - 🟢 A server whose token is `revoked` or `expired` can be signed in on its own. Never sign in again a server whose token still works.
 - Before a working session, `./mcp_status.sh --verify` reports each token as `valid`, `expired` or `revoked`.
 
@@ -74,22 +74,22 @@ Ensures that both `gcloud` and ADC are authenticated. Source it: `source ./set_a
 Prompts for the project ID, OAuth client ID and client secret, keeps them in your home directory, and exports `PROJECT_ID`, `CLIENT_ID` and `CLIENT_SECRET`. Source it: `source ./save_oauth.sh`.
 
 ### `claude_setup.sh`
-Registers all nine Workspace servers plus `workspace-developer` with Claude Code, using `claude mcp add-json --client-secret`. Each server gets the scopes from Google's guide pinned in `oauth.scopes`, and all share one OAuth callback port. Claude Code stores the client secret in its credential store, never in a config file.
+Registers all nine Workspace servers plus `workspace-developer` with Claude Code, using `claude mcp add-json --client-secret`. Each server gets every scope it advertises pinned in `oauth.scopes`, and all share one OAuth callback port. Claude Code stores the client secret in its credential store, never in a config file. A server already registered exactly as the script would write it is left alone, with its sign-in; `./claude_setup.sh gmail` limits a run to named servers, and `FORCE=1` re-registers unchanged ones (after a new client secret).
 
 | Variable | Default | Meaning |
 |---|---|---|
 | `CALLBACK_PORT` | `8765` | Port in the redirect URI `http://localhost:PORT/callback` |
 | `MCP_SCOPE` | `user` | `user` (all projects), `local` (this project, private), or `project` (writes `.mcp.json`, no secret) |
-| `AUTH_METADATA_URL` | `~/oauth_metadata_url.txt` | OAuth metadata URL set as each server's `authServerMetadataUrl`; empty means no refresh tokens |
+| `AUTH_METADATA_URL` | `~/oauth_metadata_url.txt`, else this repo's `plugin/oauth/google-offline.json` on GitHub | OAuth metadata URL set as each server's `authServerMetadataUrl`; `none` means no refresh tokens |
 
 ### `oauth_metadata.sh`
-Publishes Google's OAuth metadata, with `access_type=offline&prompt=consent` added to its authorization endpoint, as a public object at `https://storage.googleapis.com/<project>-oauth-metadata/google-offline.json`, checks that it is readable, and writes the URL to `~/oauth_metadata_url.txt`. The project comes from `GOOGLE_CLOUD_PROJECT`, else `~/project_id.txt`. The object holds nothing secret. Run it before `claude_setup.sh`.
+Publishes Google's OAuth metadata, with `access_type=offline&prompt=consent` added to its authorization endpoint, as a public object at `https://storage.googleapis.com/<project>-oauth-metadata/google-offline.json`, checks that it is readable, and writes the URL to `~/oauth_metadata_url.txt`. The project comes from `GOOGLE_CLOUD_PROJECT`, else `~/project_id.txt`. The object holds nothing secret. Optional: without it, `claude_setup.sh` uses the copy in this repository.
 
 ### `mcp_probe.sh`
 Reports, without credentials, each server's advertised MCP versions, negotiated legacy version, tool list and OAuth resource scopes.
 
 ### `mcp_status.sh`
-Shows, per server, whether it is registered for this directory, whether Claude Code holds a token, and the minutes until it expires. `--verify` also asks Google whether each token is still accepted and reports revoked ones. Token values are never printed.
+Shows, per server, whether it is registered for this directory, whether Claude Code holds a token, and the minutes until it expires. `--verify` also asks Google whether each token is still accepted and reports revoked ones. `--need-login` prints only the servers that need signing in (no token, revoked, or expired without a refresh token). Token values are never printed.
 
 ### `mcp_login.sh`
 Signs in without an interactive terminal (for example from Claude Code's Bash tool): `./mcp_login.sh start gmail` prints the Google sign-in URL and waits on `localhost:8765`; after Allow in the browser, `./mcp_login.sh check gmail` confirms. `start` drops the server's existing sign-in.
@@ -109,32 +109,30 @@ gmail     PASS               1    0  list_labels
 ### `mcp_setup.sh`
 Prints the authentication commands for Claude Code and Gemini CLI.
 
-## Quick start: `bootstrap.sh`
+## Quick start
 
-Once the console steps (2–4 below) are done, one command does the rest:
+1. **Console, once:** open Google's [Quick setup for personal use](https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true). It creates or picks the project, turns on the APIs and MCP services, and creates an OAuth client marked **Use this client for an AI-powered agent**. Add the redirect URI `http://localhost:8765/callback` and download the client JSON. For sending Chat messages, also configure the Chat app ([`console-setup.md`](plugin/skills/google-workspace-mcp/references/console-setup.md) §5).
+2. **`make setup`** (`./bootstrap.sh [path/to/client.json]`; default: the newest `~/Downloads/client_secret_*.json`). It turns on anything still off, installs the client (to `~/client_id.txt` and `~/client_secret.txt`, mode 600, never printed), registers the servers, and opens a sign-in for each server that needs one.
+3. **`make status`** and `make test`, then try *"When is my next meeting?"*.
 
-```bash
-./bootstrap.sh                          # newest ~/Downloads/client_secret_*.json
-./bootstrap.sh path/to/client.json      # or a specific client file
-```
+`make setup` is safe to re-run: unchanged servers keep their sign-ins and only servers without a working token are signed in. `--no-apis` skips the gcloud step; `--no-login` skips sign-in.
 
-It enables the APIs, installs the OAuth client from the file the console's **Download JSON** button saves (to `~/client_id.txt` and `~/client_secret.txt`, mode 600, never printed), runs `claude_setup.sh`, signs in to each server with `claude mcp login`, and lists the result. `--no-apis` skips the gcloud step; `--no-login` skips sign-in.
+What can and cannot be scripted, and why: [`install-friction.md`](plugin/skills/google-workspace-mcp/references/install-friction.md).
 
 Most servers show `✔ Connected` before sign-in because they answer `tools/list` without a token. Tool calls still need the sign-in.
 
-## Getting Started with Claude Code
+## Getting Started with Claude Code: manual or multi-user setup
+
+For an OAuth client several people sign in with, or to choose scopes yourself:
 
 1. Run `./init.sh` and follow the prompts to set your Project ID.
-2. Configure the Chat app (required by the Chat server): Google Cloud console → **Google Chat API → Manage → Configuration**. App name `Chat MCP`, avatar `https://developers.google.com/chat/images/quickstart-app-avatar.png`, description `Chat MCP server`, interactive features off, **Log errors to Logging**, Save.
+2. Configure the Chat app (required to send Chat messages): Google Cloud console → **Google Chat API → Manage → Configuration**. App name `Chat MCP`, avatar `https://developers.google.com/chat/images/quickstart-app-avatar.png`, description `Chat MCP server`, interactive features off, **Log errors to Logging**, Save.
 3. Configure the OAuth consent screen: **Google Auth Platform → Branding → Get Started**, Audience **Internal** (or External plus yourself as a test user), then add the scopes below under **Data Access**.
-4. Create the OAuth client: **Google Auth Platform → Clients → Create Client**, type **Web application**, and add these Authorized redirect URIs:
+4. Create the OAuth client: **Google Auth Platform → Clients → Create Client**, type **Web application**, tick **Use this client for an AI-powered agent**, and add these Authorized redirect URIs:
    - `http://localhost:8765/callback` (Claude Code, matches `CALLBACK_PORT`)
    - `https://claude.ai/api/mcp/auth_callback` (only if you also add the servers as claude.ai / Claude Desktop custom connectors)
    - `https://antigravity.google/oauth-callback` (only if you also use Antigravity CLI)
-5. `source ./save_oauth.sh` and enter the client ID and secret.
-6. `./oauth_metadata.sh` (so sign-ins get a refresh token), then `./claude_setup.sh`
-7. Authenticate each server with `/mcp` inside Claude Code, or `claude mcp login gmail` (and so on) from the shell. Over SSH, add `--no-browser`.
-8. Verify with `./mcp_status.sh` and `./mcp_test.sh`, then try a prompt such as *"When is my next meeting?"*.
+5. Download the client JSON, then `make setup`.
 
 ### OAuth scopes
 

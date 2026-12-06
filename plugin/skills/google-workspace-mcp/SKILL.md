@@ -15,11 +15,11 @@ Scripts (run from the user's project directory, never `cd` into the skill):
 
 | Script | Does |
 |---|---|
-| `${CLAUDE_SKILL_DIR}/scripts/bootstrap.sh` | enable APIs, install the OAuth client from its downloaded JSON, register servers, sign in |
-| `${CLAUDE_SKILL_DIR}/scripts/oauth_metadata.sh` | publish OAuth metadata that asks Google for offline access (public Cloud Storage object), so sign-ins get a refresh token; writes `~/oauth_metadata_url.txt` |
-| `${CLAUDE_SKILL_DIR}/scripts/claude_setup.sh` | register the 9 servers + `workspace-developer` with pinned scopes, and `authServerMetadataUrl` from `~/oauth_metadata_url.txt` when present |
+| `${CLAUDE_SKILL_DIR}/scripts/bootstrap.sh` | enable APIs, install the OAuth client from its downloaded JSON, register servers, sign in only those that need it; safe to re-run |
+| `${CLAUDE_SKILL_DIR}/scripts/oauth_metadata.sh` | optional: publish your own copy of the offline-access OAuth metadata (public Cloud Storage object); writes `~/oauth_metadata_url.txt` |
+| `${CLAUDE_SKILL_DIR}/scripts/claude_setup.sh` | register the 9 servers + `workspace-developer` with pinned scopes and `authServerMetadataUrl` (`~/oauth_metadata_url.txt`, else the repo's `plugin/oauth/google-offline.json`); leaves unchanged servers and their sign-ins alone, `FORCE=1` overrides |
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_login.sh` | sign-in without a terminal: `start <server>` prints the Google URL, `check <server>` confirms |
-| `${CLAUDE_SKILL_DIR}/scripts/mcp_status.sh` | per server: registered, token held, minutes left; `--verify` asks Google whether each token is still accepted |
+| `${CLAUDE_SKILL_DIR}/scripts/mcp_status.sh` | per server: registered, token held, minutes left; `--verify` asks Google whether each token is still accepted; `--need-login` prints the servers that need a sign-in |
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_test.sh` | read-only test of every server; pass/fail computed from tool results |
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_probe.sh` | no-credential probe: MCP spec versions, tool lists, resource scopes |
 
@@ -50,9 +50,10 @@ not mean signed in: most of these servers answer `tools/list` without a token.
 
 Two sign-in limits apply (details in `references/known-issues.md`):
 
-- Without `oauth_metadata.sh`, Google issues these sign-ins without a refresh
-  token, so each lasts about an hour. With it, Claude Code stores a refresh
-  token and renews on its own; the published metadata must stay reachable,
+- Google issues these sign-ins without a refresh token unless the request
+  asks for offline access, so each would last about an hour. `claude_setup.sh`
+  points every server at metadata that asks for it, so Claude Code stores a
+  refresh token and renews on its own; that metadata must stay reachable,
   because Claude Code fetches it at every renewal.
 - Signing in again a server whose token still works makes Google revoke
   every server's token (they share one OAuth client), so sign all nine in
@@ -75,7 +76,10 @@ the console with the one-page flow in `references/console-setup.md` §1.
 
 ### 2. Console settings
 
-The OAuth consent screen and its scopes, the OAuth web client with redirect
+For the user's own account, Google's Quick setup page does the project, APIs
+and agent OAuth client in one form (`references/console-setup.md` §0); the
+user adds the redirect URI `http://localhost:8765/callback`. Otherwise: the
+OAuth consent screen and its scopes, the OAuth web client with redirect
 URI `http://localhost:8765/callback`, and the Chat app have no public API.
 Follow `references/console-setup.md` §2, §3 and §5 — the user can click
 through them, or you can drive Chrome if they ask. Check what already exists
@@ -123,9 +127,9 @@ the consent page match `references/servers.md` before allowing. `start` drops
 any existing sign-in for that server, so never start one that is already
 signed in.
 
-Order: people, gmail, drive, docs, sheets, slides, calendar, chat, in one pass,
+Order: people, gmail, drive, docs, sheets, slides, calendar, chat, tasks, in one pass,
 then go straight to step 6. When People needs signing in again, sign the other
-seven in again after it; any other server can be signed in again on its own.
+eight in again after it; any other server can be signed in again on its own.
 Sign-in page quirks (People's extra **Continue** step, Chat's Allow button below
 the fold) are in `references/quirks.md` §1.
 

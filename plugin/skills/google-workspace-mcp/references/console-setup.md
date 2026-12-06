@@ -1,14 +1,16 @@
 # Google Cloud console setup
 
-These steps have no public API, so they are done in the Cloud console, either
-by the user or by Claude driving Chrome (claude-in-chrome). Each is one-time
-per Google Cloud project. Replace `PROJECT` with the project ID.
+These steps have no public API (`install-friction.md`), so they are done in
+the Cloud console, either by the user or by Claude driving Chrome
+(claude-in-chrome). Each is one-time per Google Cloud project. Replace
+`PROJECT` with the project ID.
 
-Prerequisite: the account is in the
-[Google Workspace Developer Preview Program](https://developers.google.com/workspace/preview).
+For one person's own account, §0 replaces §1–§3. Use §1–§3 for a client that
+several people sign in with, or to choose the APIs and scopes yourself.
 
 ## Contents
 
+0. Quick setup for personal use
 1. Enable the APIs (when gcloud auth is not available)
 2. OAuth consent screen and scopes
 3. OAuth client
@@ -17,17 +19,39 @@ Prerequisite: the account is in the
 6. Signing in with Chrome
 7. Console automation notes
 
+## 0. Quick setup for personal use
+
+Google's one-page onboarding creates or picks the project, turns on the core
+Workspace APIs and MCP services, and creates an AI-agent Web client that works
+only for the signed-in account, with no consent screen to configure:
+
+```
+https://console.cloud.google.com/auth/overview/personal?apis=ws,wsmcp,tasksmcp&clientType=web&isAgent=true
+```
+
+- **Select Project**: an existing personal-mode project, or **Create a new project**.
+- Name the client; under **Authorized redirect URIs** add
+  `http://localhost:8765/callback` (Claude Code). Google's examples on the page
+  are Antigravity's and claude.ai's; add those only for those clients.
+- Check **Use this client for an AI-powered agent** is selected, agree to the
+  User Data Policy, **Continue**.
+- Download the client JSON (§4), then run `bootstrap.sh`. It turns on anything
+  the onboarding left off (Tasks, People) and does the rest.
+
+Not yet run from this repository: which APIs "core" covers, and whether the
+client accepts the localhost redirect URI. If it does not, use §2–§3.
+
 ## 1. Enable the APIs
 
 `bootstrap.sh` does this with gcloud. When gcloud cannot authenticate, one
-console page enables all 15 in one go:
+console page enables all 17 in one go:
 
 ```
-https://console.cloud.google.com/flows/enableapi?apiid=gmail.googleapis.com,drive.googleapis.com,docs.googleapis.com,sheets.googleapis.com,slides.googleapis.com,calendar-json.googleapis.com,chat.googleapis.com,people.googleapis.com,gmailmcp.googleapis.com,drivemcp.googleapis.com,docsmcp.googleapis.com,sheetsmcp.googleapis.com,slidesmcp.googleapis.com,calendarmcp.googleapis.com,chatmcp.googleapis.com&project=PROJECT
+https://console.cloud.google.com/flows/enableapi?apiid=gmail.googleapis.com,drive.googleapis.com,docs.googleapis.com,sheets.googleapis.com,slides.googleapis.com,calendar-json.googleapis.com,chat.googleapis.com,people.googleapis.com,tasks.googleapis.com,gmailmcp.googleapis.com,drivemcp.googleapis.com,docsmcp.googleapis.com,sheetsmcp.googleapis.com,slidesmcp.googleapis.com,calendarmcp.googleapis.com,chatmcp.googleapis.com,tasksmcp.googleapis.com&project=PROJECT
 ```
 
 Click **Next**, then **Enable**. The page lists "You have successfully enabled"
-with all 15 names when it is done. People has no separate MCP service.
+with all 17 names when it is done. People has no separate MCP service.
 
 ## 2. OAuth consent screen and scopes
 
@@ -37,8 +61,8 @@ with all 15 names when it is done. People has no separate MCP service.
   `Workspace MCP Servers`, support email, Audience **Internal** (External only
   if Internal is unavailable, then add the user as a test user), contact email,
   agree, **Create**.
-- **Data Access → Add or remove scopes → Manually add scopes**: paste the 21
-  scopes in `servers.md`, comma-separated, **Add to table**, **Update**, then
+- **Data Access → Add or remove scopes → Manually add scopes**: paste the
+  consent-screen scopes in `servers.md`, comma-separated, **Add to table**, **Update**, then
   **Save** at the bottom of the page.
 
 Check the result on the Data Access page. The sensitive-scopes table is paged
