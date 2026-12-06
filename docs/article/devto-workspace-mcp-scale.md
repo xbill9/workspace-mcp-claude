@@ -28,7 +28,7 @@ The earlier articles in this series set up the nine servers for one account and 
 
 Google's general availability posts of November 24, 2026 describe the servers as simple for developers to connect, usable without custom integration code, fully managed by Google, and secured with scoped sign-in and least-privilege scopes. They say administrators can manage agent access in the Admin console like any other app, set confirmation rules, and read agent actions in audit logs, with more granular agent policies still to come.
 
-Neither post names Claude, Antigravity or Gemini CLI as a supported host. Google's configuration guide, last updated December 1, 2026, has sections for Antigravity and for claude.ai custom connectors, and no section for Claude Code.
+The posts describe hosts only as AI agents and third-party AI tools, and name no client. Google's configuration guide, last updated December 1, 2026, has sections for Antigravity and for claude.ai custom connectors, and no section for Claude Code.
 
 ---
 

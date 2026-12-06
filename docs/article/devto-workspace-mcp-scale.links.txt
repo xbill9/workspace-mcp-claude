@@ -1,0 +1,5 @@
+# Links for the LinkedIn post of devto-workspace-mcp-scale.md
+devto-gde = PENDING
+medium = PENDING
+substack = PENDING
+repo = https://github.com/xbill9/workspace-mcp-claude
