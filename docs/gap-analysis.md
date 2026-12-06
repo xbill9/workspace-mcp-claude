@@ -1,5 +1,49 @@
 # Workspace MCP install: Google's claims against a measured Claude Code install
 
+#### The lede
+
+Google built the Workspace MCP servers for one developer with one account. The
+one-page setup Google points to creates a client that "works only for your
+Google Account". Everything an organization needs beyond that is manual or
+missing:
+- an OAuth client that no API can create;
+- scope lists typed by hand into two consoles;
+- a client secret on every user's machine;
+- nine sign-ins per person;
+- one 5,000-requests-a-day ceiling per product, shared by everyone on the project;
+- an Admin console whose agent list leaves these clients out.
+
+| Claim in the lede | Evidence | Source |
+|---|---|---|
+| The one-page setup is for one account | Quick setup creates "an OAuth 2.0 client that works only for your Google Account"; "If multiple users will sign in with your OAuth client", the Guide sends you to the full manual path | Guide |
+| No API can create the OAuth client | `gcloud iap oauth-clients`: deprecated, shut down 2026-03-19 per its help; `gcloud iam oauth-clients` accepts only `cloud-platform`, `openid`, `email`, `groups`; Google's authorization server offers no client registration | gcloud 594.0.1; `accounts.google.com/.well-known/openid-configuration` |
+| Scopes typed by hand into two consoles | Consent screen: "Manually add scopes" (Guide). Admin console, per client: "Specific Google data" pre-fills only Google Sign-in; the rest go in via "Add more OAuth scopes" | Guide; Admin console, 2026-12-06 |
+| A client secret on every user's machine | Claude Code registers each server with `claude mcp add-json --client-secret`, per user, per machine | `claude_setup.sh` |
+| Nine sign-ins per person | One OAuth flow per server, each with a consent page; revoking one token revoked all nine | measured 2026-10-04 to 2026-12-06 (`known-issues.md`) |
+| One ceiling per product, per project | "capped at 5,000 requests per day, per project, per product. Submitting quota increase requests isn't possible on the Standard Tier." Scaled Tier bills MCP "from the first request starting April 1, 2027" | Google release notes, 2026-11-24 |
+| The Admin console leaves these clients out | Agent access controls list 9 Agent Platform agents and not the AI-agent-flagged Claude Code client; its OAuth log events show "By an agent" = False | Admin console, 2026-12-06 |
+
+#### What grows with each user, and what grows with each organization
+
+| | Once per organization | Once per user | Scriptable |
+|---|---|---|---|
+| Project, APIs, MCP services | ✔ | | 🟢 gcloud |
+| Consent screen and scope list | ✔ | | ❌ console |
+| OAuth client with the AI-agent box | ✔ | | ❌ console |
+| Chat app (to send messages) | ✔ | | ❌ console |
+| Scope policy, and enforcing it per client | ✔ | | ❌ Admin console, by hand |
+| Client ID and secret on the machine | | ✔ | ⚠️ from a file someone hands out |
+| Register nine servers | | ✔ | 🟢 `claude_setup.sh` |
+| Nine consent pages | | ✔ | ❌ each Allow is the user's |
+| Offline-access workaround | | ✔ | 🟢 hosted metadata URL |
+| Re-sign-in after any revoke: all nine | | ✔ | ⚠️ `bootstrap.sh` finds which |
+| Standard Tier quota | shared by every user of the project | | ❌ fixed; Scaled Tier is billed |
+
+Not measured here: claude.ai organization connectors (which may change the
+per-user secret step), and a rollout to more than one user.
+
+#### Method
+
 Google's GA announcement (2026-11-24) describes the Workspace MCP servers as
 simple to connect. This page sets each claim beside what installing them in
 Claude Code took, measured in this repository between 2026-10-04 and
