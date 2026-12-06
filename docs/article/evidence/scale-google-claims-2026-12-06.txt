@@ -1,0 +1,16 @@
+# Google's GA wording, read 2026-12-06. Quotes are verbatim.
+# WU = https://workspaceupdates.googleblog.com/2026/11/mcp-servers-cli-standardized-usage-tiers-now-available.html (2026-11-24)
+# WB = https://workspace.google.com/blog/product-announcements/built-for-trust-and-control-new-ai-agent-protections-and-developer-tools-in-google-workspace (2026-11-24)
+WU: "we want to make it simple for developers to build agentic workflows"
+WU: "Developers now have two Google-managed ways to connect AI agents to Workspace without custom integration code:"
+WU: "call pre-built tools out of the box across Gmail, Google Drive, Docs, Sheets, Slides, Calendar, Chat, and Tasks"
+WU: "Since Google fully manages these tools"
+WU: "scoped sign-in to read and update Workspace data"
+WU: "allows admins to manage agent access in the admin console just like traditional apps."
+WU: "admins can set rules that prompt users to confirm sensitive actions in third-party AI tools"
+WU: "admin audit logs record agent actions and user confirmations for clear visibility."
+WU: "we will roll out more granular agent policies and controls"
+WB: "equipping developers with a streamlined way to connect AI agents with Workspace"
+WB: "paired with least-privilege scopes"
+WB: "Workspace administrators can view, control, audit, and revoke AI agents using the admin console."
+Neither post names Claude, Antigravity or Gemini CLI as a supported host.

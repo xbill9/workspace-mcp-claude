@@ -1,0 +1,50 @@
+# Google Admin console, organization glitnir.com, read as super admin on 2026-12-06
+# via Claude in Chrome. Read only; no setting saved. Text copied from the pages.
+
+## AI and agents > Agent access controls
+"Manage agent access to Google Workspace data"
+"9 active agents"
+
+## AI and agents > Agent access controls > Manage agents (admin.google.com/ac/agents/list)
+Page text: "To manage Workspace data access for all other connections, go to App access control."
+Rows: 9 of 9, every row Type "Personal agent", ID spiffe://agents.global.org-<n>.system.id.goog/resources/aiplatform/projects/<n>/locations/global/agents/<n>
+Names: Cloud Operator (3 rows), Personal Agents (6 rows)
+Type filter options: "Studio flow" (only option)
+Claude Code OAuth client 1056842563084-knsm7p9...: not listed
+
+## AI and agents > Settings > External agent access
+"Agent attribution BETA"
+Options: "Attribute to agent or user based on context" (selected), "Always attribute to the user", "Always attribute to the agent"
+No other setting on the page.
+
+## AI and agents > Settings > User review for external agents
+External collaboration: "Require user approval" "Except when user always allows" ON
+Internal collaboration: "Require user approval" "Except when user always allows" ON
+External data access: "Require user approval" "Except when user always allows" ON
+Internal data access: "Allow"
+Settable per organizational unit or group.
+
+## Security > API controls
+"0 restricted Google services" "21 unrestricted Google services"
+"2 configured apps" "108 accessed apps"
+
+## Security > API controls > App access control > Accessed apps
+Four clients of project 1056842563084, each listed as "Workspace MCP Servers", Web, Internal:
+ 1056842563084-6i7he6...  7 users  "Google Sign-in"         Not configured  (page 1)
+ 1056842563084-6b8l0f...  1 user   "Calendar, Drive, +2"    Not configured  (page 2)
+ 1056842563084-eo7f94...  1 user   "Cloud Platform"         Not configured  (page 2)
+ 1056842563084-knsm7p...  1 user   "Gmail, Calendar, +6"    Not configured  (page 2)  <- Claude Code's client
+No column or label marks any of them as an agent.
+Access choices per client and org unit: "Trusted", "Limited", "Specific Google data", "Blocked"
+"Specific Google data": "This app can only request access to user data from the Google services specified below."
+Scope dialog "Specify Google OAuth Scopes": pre-filled with Google Sign-in (3 scopes) for client 6i7he6; "Add more OAuth scopes" for others.
+
+## Reporting > Audit and investigation > OAuth log events (last 7 days)
+"Showing 1–50 of 163 results"
+Columns: Date, Application ID, Application name, Event, Description, User, Scope, IP address, "By an agent", "Agent ID", "User approved"
+Rows for project 1056842563084 on the first 50 (counts from the page):
+ knsm7p  Grant   9   By an agent = False, Agent ID empty, User approved empty  (15:12:08 to 15:14:29)
+ knsm7p  Revoke 36   By an agent = False  (all at 2026-12-06T14:57:31-05:00)
+ eo7f94  Revoke  2   By an agent = False  (same second)
+ 6b8l0f  Revoke  1   By an agent = False  (same second)
+Revoke events in total: 39 (36 + 2 + 1).

@@ -1,0 +1,45 @@
+# mcp_scopes.sh runs, 2026-12-06, Claude Code 2.1.337 (Claude Code)
+$ ./mcp_scopes.sh show --granted (per-server counts)
+gmail  (20 pinned, 20 advertised, 20 granted)
+drive  (3 pinned, 3 advertised, 3 granted)
+docs  (5 pinned, 5 advertised, 5 granted)
+sheets  (5 pinned, 5 advertised, 5 granted)
+slides  (5 pinned, 5 advertised, 5 granted)
+calendar  (12 pinned, 12 advertised, 12 granted)
+chat  (10 pinned, 10 advertised, 10 granted)
+people  (3 pinned, 3 advertised, 3 granted)
+tasks  (2 pinned, 2 advertised, 2 granted)
+
+$ ./mcp_scopes.sh diff
+No scope deltas: every server advertises exactly what is pinned.
+
+$ GOOGLE_CLOUD_PROJECT=comglitn ./mcp_scopes.sh diff --services
+service   + classroommcp.googleapis.com   Google Classroom MCP API: offered by Google, not registered
+service   + workspacemcp.googleapis.com   Workspace MCP API: offered by Google, not registered
+
+$ ./mcp_scopes.sh audit policies/no-permanent-delete.policy --granted
+Note: no-permanent-delete.policy is an example policy, not a recommendation; use your organization's own (references/scopes.md).
+
+pinned     gmail     DENY     https://mail.google.com/   (rule line 5)
+pinned     gmail     DENY     gmail.messages.delete   (rule line 6)
+granted    gmail     DENY     https://mail.google.com/   (rule line 5)
+granted    gmail     DENY     gmail.messages.delete   (rule line 6)
+
+pinned     54 allow, 2 deny, 0 review, 0 unlisted   (distinct scopes)
+granted    54 allow, 2 deny, 0 review, 0 unlisted   (distinct scopes)
+
+FAIL: 4 pinned or granted scope(s) not allowed by plugin/skills/google-workspace-mcp/policies/no-permanent-delete.policy.
+
+$ ./mcp_status.sh --verify
+server    registered  token    min left  refresh
+gmail     yes         valid          17  yes
+drive     yes         valid          18  yes
+docs      yes         valid          18  yes
+sheets    yes         valid          18  yes
+slides    yes         valid          18  yes
+calendar  yes         valid          19  yes
+chat      yes         valid          19  yes
+people    yes         valid          20  yes
+tasks     yes         valid          20  yes
+
+9 of 9 servers hold a token Google accepts.

@@ -1,0 +1,12 @@
+# accounts.google.com/.well-known/openid-configuration, fetched 2026-12-06
+{
+ "issuer": "https://accounts.google.com",
+ "authorization_endpoint": "https://accounts.google.com/o/oauth2/v2/auth",
+ "registration_endpoint": null,
+ "client_id_metadata_document_supported": null,
+ "scopes_supported": [
+  "openid",
+  "email",
+  "profile"
+ ]
+}

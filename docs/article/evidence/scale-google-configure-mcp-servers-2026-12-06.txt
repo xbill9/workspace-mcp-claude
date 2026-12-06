@@ -1,0 +1,407 @@
+# https://developers.google.com/workspace/guides/configure-mcp-servers fetched 2026-12-06 (page says Last updated 2026-12-01), text only
+Configure the Google Workspace MCP servers | Google for Developers Skip to main content Google Workspace Home All products Google Workspace apps Admin console Cloud Search Gmail Google Calendar Google Chat Google Classroom Google Docs Google Drive Google Forms Google Keep Google Meet Google Sheets Google Sites Google Slides Google Tasks Google Vault Extend, automate & share Add-ons Apps Script Chat apps Drive apps Marketplace Resources Tools Admin console Apps Script dashboard Google Cloud console APIs Explorer Card Builder Training & support How to get started Codelabs Developer support Community Developer community Discord server Developer forums YouTube X (Twitter) GitHub (googleworkspace) Updates Release notes Developer Previews Newsletter Blog / English Deutsch Español Español – América Latina Français Indonesia Italiano Polski Português – Brasil Tiếng Việt Türkçe Русский עברית العربيّة فارسی हिंदी বাংলা ภาษาไทย 中文 – 简体 中文 – 繁體 日本語 한국어 Sign in Overview Explorer Guides Community Support Google Workspace Home Overview Explorer Guides Community Support All products More Resources More Get started Overview Create a Google Cloud project Enable Google Workspace APIs Install developer tools Use the Google Workspace CLI Overview Release notes Set up authentication Overview Configure OAuth consent Create access credentials Set up MCP servers Configure Google Workspace MCP servers Configure security for MCP servers Handle user approvals with form elicitation All Google Workspace MCP server tools Let AI agents search across Google Workspace Universal Search MCP reference Overview Tools search_corpus Manage usage and quotas API and MCP server quotas overview Usage tiers and quotas for APIs and MCP servers Monitor quota usage with the dashboard View API and MCP server project billing usage Estimate API and MCP server quota billing costs Understand API and MCP server pricing and billing tiers View and edit quotas Monitor metrics for APIs Build with AI Overview Use Large Language Models (LLMs) Manage access Manage credentials for APIs View & turn off APIs Build an encryption key service Overview Configure your service Encrypt & decrypt data API reference Overview delegate digest privatekeydecrypt privatekeysign privilegedprivatekeydecrypt privilegedunwrap rewrap status unwrap wrap privilegedwrap wrapprivatekey Authentication tokens Authorization tokens Structured error replies Resource key hash Manage client-side encrypted files Using the Drive API Bulk import files Subscribe to Google Workspace events Overview Event types Google Chat events Google Drive events Google Meet events Lifecycle events Choose scopes Create a subscription Get details about a subscription List subscriptions Update or renew a subscription Resolve errors and reactivate a subscription Delete a subscription Try it - Observe Google Meet events with Python API reference Install client libraries v1 Resource summary REST Resources operations Overview get subscriptions Overview create delete get list patch reactivate v1beta Resource summary REST Resources operations Overview get subscriptions Overview create delete get list patch reactivate Limits & quotas Release notes Google Workspace apps Admin console Cloud Search Gmail Google Calendar Google Chat Google Classroom Google Docs Google Drive Google Forms Google Keep Google Meet Google Sheets Google Sites Google Slides Google Tasks Google Vault Extend, automate & share Add-ons Apps Script Chat apps Drive apps Marketplace Tools Admin console Apps Script dashboard Google Cloud console APIs Explorer Card Builder Training & support How to get started Codelabs Developer support Community Developer community Discord server Developer forums YouTube X (Twitter) GitHub (googleworkspace) Updates Release notes Developer Previews Newsletter Blog Some Google Workspace MCP tools are currently rolling out and might be temporarily unavailable.
+Home Google Workspace Guides Send feedback Configure the Google Workspace MCP servers Stay organized with collections Save and categorize content based on your preferences.
+Google Workspace offers remote Model Context Protocol (MCP) servers that allow AI agents to securely interact with Google Workspace data.
+By configuring the Google Workspace MCP servers, you enable AI applications like Google Antigravity and Claude to perform actions across Google Workspace services such as Gmail, Google Drive, Google Docs, Google Sheets, Google Slides, Google Calendar, Google Chat, Google Tasks, and the People API.
+Each Google Workspace product has its own dedicated MCP server.
+This guide covers setup for generally available Google Workspace MCP servers.
+The Google Classroom and Universal Search MCP servers are available through the Google Workspace Developer Preview Program .
+For setup steps for those servers, see their dedicated guides in Supported products .
+The Google Workspace MCP servers provide a standardized way for AI agents to:
+Read data :
+Search emails, retrieve files, and list calendar events.
+Take action :
+Create draft emails, upload files, and schedule meetings.
+Respect security :
+Inherit the same permissions and data governance controls as the user.
+Note:
+You can also connect AI agents and interactive terminals to Google Workspace services with the Google Workspace command-line interface (CLI) , gwscli .
+The command-line interface supports all generally available Google Workspace services.
+Prerequisites A Google Cloud project.
+You can create or select a project during Quick setup for personal use , or see Create a project .
+An MCP host, which is an AI application like Google Antigravity or Claude.
+The AI application creates an MCP client connection for each MCP server.
+To run the gcloud commands for manual setup on this page, set up the gcloud CLI in a local development environment by following these steps:
+Install the Google Cloud CLI .
+If you installed the gcloud CLI previously, make sure you have the latest version by running gcloud components update .
+If you're using an external identity provider (IdP), sign in to the gcloud CLI with your federated identity.
+For more information, see Sign in to the gcloud CLI with your federated identity .
+Initialize the gcloud CLI .
+Configure the Google Workspace MCP servers To use the Google Workspace MCP servers, set up a Google Cloud project with an AI-agent OAuth 2.0 client and configure your AI application to connect to them:
+Personal use :
+If you're connecting an AI application for your own Google Account, use Quick setup for personal use to configure a project, enable the APIs and MCP services, and create an OAuth client on a single page.
+Multi-user or custom setup :
+If multiple users will sign in with your OAuth client, or if you want to enable only specific MCP services, APIs, and OAuth scopes, start at Enable the MCP services .
+Quick setup for personal use Use Personal mode onboarding in the Google Cloud console to create an OAuth 2.0 client that works only for your Google Account and doesn't require app verification or separate OAuth consent screen setup:
+Open Personal mode onboarding in the Google Cloud console.
+The button pre-selects a Web application client, which Google Antigravity and Claude require:
+Set up personal mode If your MCP client uses a desktop or mobile OAuth flow instead of a web redirect URI, open personal mode setup for a Desktop app , Android , or iOS client, or change Application type on the page.
+In Select Project , select an existing personal-mode project or click Create a new project .
+If prompted, complete the project creation form.
+If your organization administrator doesn't allow users to create new projects, you might encounter the error You do not have the required "resourcemanager.projects.create" permission to create projects in this location.
+Select an existing Google Cloud project, or ask your administrator to allow project creation or grant you the Project Creator role, roles/resourcemanager.projectCreator .
+For details, see Create a project and Permission error messages in the Google Cloud documentation.
+Configure your OAuth client details:
+Enter a Name for the client.
+If Application type is Web application , in Authorized redirect URIs , click + Add URI and add your MCP client's callback URI:
+For Antigravity:
+https://antigravity.google/oauth-callback For Claude:
+https://claude.ai/api/mcp/auth_callback Verify that Use this client for an AI-powered agent is selected.
+Review the Google API Services User Data Policy , select I agree to the Google API Services:
+User Data Policy.
+, and click Continue .
+The console enables core Google Workspace APIs and MCP services in your project and creates your OAuth client.
+Copy your Client ID and Client Secret , and then connect your client to the MCP server , skipping step 1 since you already have your OAuth client ID and secret.
+If you use the Chat MCP server for write operations such as sending messages, also complete Configure the Chat app .
+Enable the MCP services Skip this step if you used Quick setup for personal use .
+Enable the MCP services in your Google Cloud project for the generally available Google Workspace servers that you plan to use.
+Unlike the other MCP services that use *mcp.googleapis.com endpoints, the People API serves MCP directly on people.googleapis.com :
+Gmail MCP API ( Learn more , Tool list ) Drive MCP API ( Learn more , Tool list ) Docs MCP API ( Learn more , Tool list ) Sheets MCP API ( Learn more , Tool list ) Slides MCP API ( Learn more , Tool list ) Calendar MCP API ( Learn more , Tool list ) Chat MCP API ( Learn more , Tool list ) Tasks MCP API ( Learn more , Tool list ) People API ( Learn more , Tool list ) Note:
+Developer Preview MCP servers are excluded from these commands because they require membership in the Google Workspace Developer Preview Program .
+To enable the Classroom or Universal Search MCP servers, follow their dedicated setup guides in Supported products .
+CLI gcloud services enable gmailmcp.googleapis.com \ drivemcp.googleapis.com \ docsmcp.googleapis.com \ sheetsmcp.googleapis.com \ slidesmcp.googleapis.com \ calendarmcp.googleapis.com \ chatmcp.googleapis.com \ tasksmcp.googleapis.com \ people.googleapis.com \ --project = PROJECT_ID Replace PROJECT_ID with your Google Cloud project ID.
+Console Enable the MCP services in the Google Cloud console:
+Enable the MCP services Enable the APIs Skip this step if you used Quick setup for personal use .
+Enable the APIs in your Google Cloud project for the generally available Google Workspace products that you plan to use.
+The Tasks MCP server doesn't require enabling a separate product API in this step:
+Gmail API Google Drive API Google Docs API Google Sheets API Google Slides API Google Calendar API Google Chat API People API CLI gcloud services enable gmail.googleapis.com \ drive.googleapis.com \ docs.googleapis.com \ sheets.googleapis.com \ slides.googleapis.com \ calendar-json.googleapis.com \ chat.googleapis.com \ people.googleapis.com \ --project = PROJECT_ID Replace PROJECT_ID with your Google Cloud project ID.
+Console Enable the APIs in the Google Cloud console:
+Enable the APIs Configure the Chat app If you use the Chat MCP server for write operations such as sending messages, configure a Chat app in your Google Cloud project.
+Read-only operations such as searching conversations don't require a configured Chat app.
+In the Google Cloud console, search for Google Chat API , and click Google Chat API > Manage > Configuration .
+Go to Google Chat API Set up the Chat app:
+In the App name field, enter Chat MCP .
+In the Avatar URL field, enter https://developers.google.com/chat/images/quickstart-app-avatar.png .
+In Description , enter Chat MCP server .
+Under Functionality , turn off interactive features by toggling Enable interactive features off.
+Under Logs , select Log errors to Logging .
+Click Save .
+To learn more about building a Chat app, see Choose a Chat app architecture .
+Set up the OAuth consent screen Skip this step if you used Quick setup for personal use .
+The Google Workspace MCP servers use OAuth 2.0 for authentication and authorization.
+You must configure the OAuth consent screen before you can create an OAuth client ID.
+In the Google Cloud console, go to Google Auth Platform > Branding .
+Go to Branding If you have already configured the Google Auth Platform , you can configure the following OAuth Consent Screen settings in Branding , Audience , and Data Access .
+If you see a message that says Google Auth Platform not configured yet , click Get Started :
+Under App Information , in App name , type Workspace MCP Servers .
+In User support email , select your email address or an appropriate Google group.
+Click Next .
+Under Audience , select Internal .
+If you can't select Internal , select External .
+Click Next .
+Under Contact Information , enter an Email address where you can be notified about any changes to your project.
+Click Next .
+Under Finish , review the Google API Services User Data Policy and if you agree, select I agree to the Google API Services:
+User Data Policy .
+Click Continue .
+Click Create .
+If you selected External for user type, add test users:
+Click Audience .
+Under Test users , click Add users .
+Enter your email address and any other authorized test users, then click Save .
+Click Data Access > Add or Remove Scopes .
+A panel appears with a list of scopes for each API that you've enabled in your Google Cloud project.
+Under Manually add scopes , paste the scopes for the MCP servers that you plan to use:
+Gmail :
+https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/gmail.compose https://www.googleapis.com/auth/gmail.modify https://www.googleapis.com/auth/gmail.settings.basic (required only when calling create_filter ) Drive :
+https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file Docs :
+https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/documents.readonly https://www.googleapis.com/auth/documents Sheets :
+https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/spreadsheets.readonly https://www.googleapis.com/auth/spreadsheets Slides :
+https://www.googleapis.com/auth/drive.readonly https://www.googleapis.com/auth/drive.file https://www.googleapis.com/auth/presentations.readonly https://www.googleapis.com/auth/presentations Calendar :
+https://www.googleapis.com/auth/calendar.calendarlist.readonly https://www.googleapis.com/auth/calendar.events.freebusy https://www.googleapis.com/auth/calendar.events.readonly https://www.googleapis.com/auth/calendar.events Chat :
+https://www.googleapis.com/auth/chat.spaces.readonly https://www.googleapis.com/auth/chat.memberships.readonly https://www.googleapis.com/auth/chat.messages.readonly https://www.googleapis.com/auth/chat.messages.create https://www.googleapis.com/auth/chat.users.readstate https://www.googleapis.com/auth/chat.users.spacesettings Tasks :
+https://www.googleapis.com/auth/tasks.readonly https://www.googleapis.com/auth/tasks People API :
+https://www.googleapis.com/auth/directory.readonly https://www.googleapis.com/auth/userinfo.profile https://www.googleapis.com/auth/contacts.readonly Click Add to Table .
+Click Update .
+After selecting the scopes required by your app, on the Data Access page, click Save .
+Configure your AI application To add the Google Workspace remote MCP servers to your AI application, follow the instructions for your application.
+Include only the servers that you enabled in your Google Cloud project.
+User-delegated OAuth 2.0 client IDs that call the Google Workspace MCP servers must have Use this client for an AI-powered agent selected in Google Auth Platform > Clients .
+To update an existing OAuth 2.0 client ID, select this setting in Google Auth Platform > Clients , as described in Manage OAuth Clients .
+If you can't change this setting on an existing client, or if the client also supports non-agent features, create a new OAuth 2.0 client ID for your AI agent.
+For invalid token errors, rejected requests, service accounts with domain-wide delegation, or Google Apps Script, see Troubleshooting .
+The examples in this section use the primary /mcp/v1 endpoint, which uses MCP form elicitation for user approvals.
+If your MCP host doesn't support form elicitation, see Handle user approvals with form elicitation for details on the /mcp/v1self endpoint.
+Antigravity To add the Google Workspace remote MCP servers to Antigravity, add the server configuration to your mcp_config.json file.
+These instructions support Antigravity 2.0, Antigravity IDE, and Antigravity CLI.
+Create an OAuth 2.0 client ID and secret, or skip to the next step if you already created one in Quick setup for personal use :
+In the Google Cloud console, go to Google Auth Platform > Clients > Create Client .
+Go to Create Client Select Web application as the application type.
+Enter a Name .
+In the Authorized redirect URIs section, click + Add URI , and then add https://antigravity.google/oauth-callback in the URIs field.
+Select Use this client for an AI-powered agent .
+Click Create and copy your Client ID and Client Secret .
+Open or create the configuration file ~/.gemini/config/mcp_config.json .
+Add the mcpServers configuration to mcp_config.json :
+{ "mcpServers" :
+{ "gmail" :
+{ "serverUrl" :
+"https://gmailmcp.googleapis.com/mcp/v1" , "oauth" :
+{ "clientId" :
+" OAUTH_CLIENT_ID " , "clientSecret" :
+" OAUTH_CLIENT_SECRET " } }, "drive" :
+{ "serverUrl" :
+"https://drivemcp.googleapis.com/mcp/v1" , "oauth" :
+{ "clientId" :
+" OAUTH_CLIENT_ID " , "clientSecret" :
+" OAUTH_CLIENT_SECRET " } }, "docs" :
+{ "serverUrl" :
+"https://docsmcp.googleapis.com/mcp/v1" , "oauth" :
+{ "clientId" :
+" OAUTH_CLIENT_ID " , "clientSecret" :
+" OAUTH_CLIENT_SECRET " } }, "sheets" :
+{ "serverUrl" :
+"https://sheetsmcp.googleapis.com/mcp/v1" , "oauth" :
+{ "clientId" :
+" OAUTH_CLIENT_ID " , "clientSecret" :
+" OAUTH_CLIENT_SECRET " } }, "slides" :
+{ "serverUrl" :
+"https://slidesmcp.googleapis.com/mcp/v1" , "oauth" :
+{ "clientId" :
+" OAUTH_CLIENT_ID " , "clientSecret" :
+" OAUTH_CLIENT_SECRET " } }, "calendar" :
+{ "serverUrl" :
+"https://calendarmcp.googleapis.com/mcp/v1" , "oauth" :
+{ "clientId" :
+" OAUTH_CLIENT_ID " , "clientSecret" :
+" OAUTH_CLIENT_SECRET " } }, "chat" :
+{ "serverUrl" :
+"https://chatmcp.googleapis.com/mcp/v1" , "oauth" :
+{ "clientId" :
+" OAUTH_CLIENT_ID " , "clientSecret" :
+" OAUTH_CLIENT_SECRET " } }, "tasks" :
+{ "serverUrl" :
+"https://tasksmcp.googleapis.com/mcp/v1" , "oauth" :
+{ "clientId" :
+" OAUTH_CLIENT_ID " , "clientSecret" :
+" OAUTH_CLIENT_SECRET " } }, "people" :
+{ "serverUrl" :
+"https://people.googleapis.com/mcp/v1" , "oauth" :
+{ "clientId" :
+" OAUTH_CLIENT_ID " , "clientSecret" :
+" OAUTH_CLIENT_SECRET " } } } } Replace the following:
+OAUTH_CLIENT_ID :
+The client ID you created.
+OAUTH_CLIENT_SECRET :
+The client secret you created.
+Save mcp_config.json .
+Authenticate the MCP servers.
+You can authenticate using either the GUI settings or the CLI:
+For Antigravity IDE or GUI (Antigravity 2.0):
+Open your settings screen (e.g., click Settings at the bottom-left or open Antigravity User Settings ).
+Navigate to Customizations .
+Under Installed MCP Servers , click Refresh .
+For each Google Workspace server that you configured, click Authenticate , sign in to your Google Account, copy the authorization code, paste it into the input dialog, and click Submit .
+For Antigravity CLI:
+Start Antigravity CLI:
+agy Open the interactive MCP management panel by running:
+/mcp Authenticate each MCP server:
+Use the arrow keys to select the server, move to the Authenticate action, and press Enter .
+Complete the sign-in flow in your browser, copy the authorization code, paste it into the terminal prompt, and press Enter .
+Repeat these steps for each Google Workspace server that you configured.
+Verify that the servers are correctly configured and running:
+For Antigravity IDE or GUI:
+A Sign out button is displayed next to each server under Customizations > Installed MCP Servers .
+For Antigravity CLI:
+Open the /mcp panel to view your configured MCP servers.
+Verified and authenticated servers display Authed next to their names inside the interactive TUI panel.
+You can select any server under the dashboard view to inspect its status and list all of its available tools.
+The remote MCP servers are ready to use in Antigravity.
+Claude To use the Google Workspace remote MCP servers with Claude.ai or Claude Desktop, you must have the Claude Enterprise, Pro, Max, or Team plan.
+To add the Google Workspace remote MCP servers to Claude, configure a custom connector with an OAuth client ID and secret.
+Create an OAuth 2.0 client ID and secret, or skip to the next step if you already created one in Quick setup for personal use :
+In the Google Cloud console, go to Google Auth Platform > Clients > Create Client .
+Go to Create Client Select Web application as the application type.
+Enter a Name .
+In the Authorized redirect URIs section, click + Add URI , and then add https://claude.ai/api/mcp/auth_callback in the URIs field.
+Select Use this client for an AI-powered agent .
+Click Create and copy your Client ID and Client Secret .
+Configure the MCP server in Claude:
+In Claude.ai or Claude Desktop, go to Settings > Connectors or Admin settings > Connectors .
+Click Add custom connector .
+Enter the connection details for the Google Workspace server that you want to add:
+Server name :
+A name for the server, like Gmail .
+Remote MCP server URL :
+The URL for the Google Workspace server, such as one of the following:
+Gmail:
+https://gmailmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Drive:
+https://drivemcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Docs:
+https://docsmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Sheets:
+https://sheetsmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Slides:
+https://slidesmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Calendar:
+https://calendarmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Chat:
+https://chatmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Tasks:
+https://tasksmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) People API:
+https://people.googleapis.com/mcp/v1 ( Learn more , Tool list ) In Advanced settings , enter your OAuth client ID and OAuth client secret .
+Click Add .
+Repeat these steps for each Google Workspace server that you want to add.
+Others Many AI applications have ways to connect to a remote MCP server.
+You typically need to enter details about the server, like its name, endpoints, transport protocol, and authentication method.
+For the Google Workspace remote MCP servers, enter the following:
+Server name :
+googleworkspace Servers :
+Each Google Workspace MCP server has its own server URL:
+Gmail:
+https://gmailmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Drive:
+https://drivemcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Docs:
+https://docsmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Sheets:
+https://sheetsmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Slides:
+https://slidesmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Calendar:
+https://calendarmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Chat:
+https://chatmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) Tasks:
+https://tasksmcp.googleapis.com/mcp/v1 ( Learn more , Tool list ) People API:
+https://people.googleapis.com/mcp/v1 ( Learn more , Tool list ) Transport :
+Streamable HTTP Authentication :
+The Google Workspace remote MCP servers use OAuth 2.0.
+When creating your OAuth 2.0 client, select Use this client for an AI-powered agent .
+For single-user personal setups, you can create a web, desktop, Android, or iOS client using Quick setup for personal use .
+For details, see Learn about authentication and authorization .
+To avoid hourly sign-in prompts with a Web application OAuth client, configure your MCP client to request offline access using access_type=offline or the offline_access scope.
+For details, see Repeated hourly sign-in prompts .
+For more details on connecting different types of AI applications, see Configure MCP in an AI application .
+Add the Developer Knowledge MCP server The Developer Knowledge MCP server is a remote server that searches live, official Google developer documentation, including developers.google.com/workspace , so your AI agent can look up current API methods, OAuth scopes, and code samples rather than relying only on its training data.
+This server provides the search_documents , get_documents , and answer_query tools and complements the Google Workspace MCP servers, which let your agent act on Google Workspace data.
+Adding the Developer Knowledge MCP server alongside them helps your agent answer questions about building with Google Workspace APIs from current documentation.
+To add this server to your AI application, follow Configure your IDE or coding agent and select your AI application.
+To help your agent decide when to search the documentation and which tool to use, also install the retrieving-developer-knowledge agent skill .
+Test the Google Workspace MCP servers After you configure your AI application, you can verify the connection by running some test prompts.
+Try asking your AI application the following questions:
+"What did Ariel say in her last email about our marketing plan?" The client filters for emails from Ariel using gmail.search_threads , retrieves the latest thread's content with gmail.get_thread , and then summarizes it for you.
+"Draft an email to ariel@example.com saying that I approve the marketing plan." The client uses gmail.create_draft to create an email in your drafts folder, allowing you to review and send it from Gmail.
+"Summarize the file Marketing Plan." The client calls drive.search_files to locate "Marketing Plan", then uses drive.read_file_content to retrieve and summarize its content.
+"Show me the structural contents of Google Doc Meeting Notes." The client fetches the document structure and contents using docs.read_doc .
+"Read sheet Sheet1 from Google Sheet Quarterly Sales." The client fetches grid values using sheets.get_values .
+"Show me the verbalized layout of Google Slides presentation Product Overview." The client fetches presentation visual layout structures using slides.read_presentation .
+"When is my next meeting with Ariel?" The client checks your schedule using calendar.list_events and details your next meeting with Ariel.
+"What was the last message in the 'Project X' space?" The client finds the space using chat.search_conversations and then retrieves messages using chat.list_messages .
+"Add a task to send Ariel the marketing plan by Friday." The client uses tasks.create_task to add the task to your default task list.
+"According to my Google Profile, what's my name?" The client uses people.get_user_profile to retrieve your Google Workspace profile information.
+"Check the official Google Workspace docs for the OAuth scope that the Gmail create_draft tool requires, then draft an email to ariel@example.com confirming the marketing plan." If you added the Developer Knowledge MCP server, the client calls search_documents to find the scope in the Gmail MCP reference documentation, and then uses gmail.create_draft to create the draft.
+If the tools execute successfully and you receive relevant responses, your Google Workspace MCP servers are configured accurately.
+Troubleshooting Use the following sections to resolve common authentication and connection issues with the Google Workspace MCP servers.
+Check OAuth log events If you encounter issues connecting to the MCP servers, check for errors in the OAuth logs.
+Ask your Google Workspace administrator to review the OAuth log events in the security investigation tool .
+Rejected requests from user-delegated OAuth clients If your requests to the MCP servers fail with an invalid token error or are otherwise rejected, verify that the user-delegated OAuth 2.0 client ID for your 3-legged OAuth flow has Use this client for an AI-powered agent selected in Google Auth Platform > Clients :
+Existing client supports the setting :
+Select Use this client for an AI-powered agent on your existing OAuth client.
+Existing client can't be updated :
+Create a new OAuth client with Use this client for an AI-powered agent selected and update your app to use it.
+Existing client also supports non-agent features :
+Create a separate OAuth client for the AI agent and keep the existing client for your non-agent features.
+For instructions, see Configure your AI application and Manage OAuth Clients .
+Tool calls fail with 401 or 403 errors All Google Workspace MCP servers allow unauthenticated tools/list requests by design so MCP clients can discover available tools before sign-in.
+OAuth 2.0 authentication and authorization are enforced when a client sends a tools/call request.
+Because tools/list returns HTTP 200 , some third-party MCP clients display the server as connected before OAuth sign-in finishes.
+If your first tools/call request fails with HTTP 401 or HTTP 403 and the message The caller does not have permission , check the following common causes:
+Incomplete OAuth sign-in :
+The MCP client discovered tools with tools/list without completing the OAuth 2.0 sign-in flow or attaching a valid Bearer access token.
+Missing OAuth scopes :
+The access token doesn't include the required OAuth 2.0 scopes for the tool you called.
+Compare your granted scopes against the server's reference documentation and sign in again.
+Disabled API or MCP service :
+Both the MCP service and the required product API must be enabled in the Google Cloud project that owns your OAuth client.
+See Enable the MCP services and Enable the APIs .
+Missing AI-powered agent setting :
+Your user-delegated OAuth 2.0 client doesn't have Use this client for an AI-powered agent selected.
+See Rejected requests from user-delegated OAuth clients .
+Sign-in stalls without Dynamic Client Registration Google Workspace MCP servers point to https://accounts.google.com/ as their OAuth 2.0 authorization server.
+Google's OAuth 2.0 server doesn't expose an RFC 7591 Dynamic Client Registration endpoint.
+MCP clients that expect automatic Dynamic Client Registration stall during sign-in unless you configure a static Google Cloud OAuth 2.0 client ID and client secret.
+Registering a client in your Google Cloud project ties requests to an approved project and the Use this client for an AI-powered agent setting.
+For setup instructions, see Configure your AI application .
+Service accounts with domain-wide delegation If your app uses a service account with domain-wide delegation for 2-legged OAuth, you can't select Use this client for an AI-powered agent because service accounts aren't managed in Google Auth Platform > Clients :
+Access control :
+Requests to the MCP servers from these service accounts aren't rejected for missing the agent setting.
+Instead, access is governed by the domain-wide delegation settings that your Google Workspace administrator manages.
+For details on administrator settings, see Control API access with domain-wide delegation .
+Sensitive actions :
+Google Workspace MCP servers still return form elicitation prompts for human-in-the-loop confirmation on sensitive tool calls made through domain-wide delegation user impersonation.
+Authentication methods and tool access All supported authentication methods expose the same toolset on each server's supported endpoints, including /mcp/v1 and /mcp/v1self where available.
+Individual tool calls depend on the OAuth 2.0 scopes granted to the token and on user or administrator approval policies.
+Authentication method AI-powered agent setting Available MCP tools User approval prompts User-delegated OAuth 2.0 client 3-legged OAuth in Google Auth Platform Required.
+Select Use this client for an AI-powered agent when creating the client.
+Full toolset on the server's supported endpoints, limited by granted OAuth scopes.
+Enforced through MCP form elicitation where supported, based on user and administrator policies.
+Personal mode OAuth 2.0 client Single-user 3-legged OAuth using Quick setup for personal use Required and pre-selected during Personal mode onboarding.
+Full toolset on the server's supported endpoints, limited by granted OAuth scopes.
+Enforced through MCP form elicitation where supported, based on user and administrator policies.
+Service account with domain-wide delegation 2-legged OAuth with user impersonation Not applicable.
+Service accounts aren't managed in Google Auth Platform > Clients and aren't rejected for missing this setting.
+Access is governed by administrator domain-wide delegation settings.
+Full toolset on the server's supported endpoints, limited by delegated OAuth scopes.
+Enforced through MCP form elicitation on sensitive tool calls where supported.
+Unattended integrations can run only actions that don't require interactive approval.
+Requests from Apps Script If you call the MCP servers from Apps Script, you can't select Use this client for an AI-powered agent on the default OAuth client that Apps Script creates and manages for your script.
+This applies even if your script uses a standard Google Cloud project .
+To call the MCP servers from Apps Script, do the following:
+In the Google Cloud console, go to Google Auth Platform > Clients , create an OAuth client, and select Use this client for an AI-powered agent .
+In your script, use the OAuth2 for Apps Script library to authorize users with that OAuth client.
+When you call the MCP servers, send the access token that the library returns instead of the token from ScriptApp.getOAuthToken .
+Apps Script projects that don't call the MCP servers aren't affected.
+Repeated hourly sign-in prompts If you're prompted to sign in again about every hour, your MCP client isn't receiving or using a refresh token.
+This typically happens in the following situations:
+Missing offline access on a Web application OAuth client :
+Unlike Desktop app OAuth clients, Web application OAuth clients default to online access.
+To request a refresh token, include access_type=offline or include the OpenID Connect (OIDC) offline_access scope alongside at least one API scope, and don't set access_type=online .
+Re-authorizing an already-consented app :
+Google's OAuth 2.0 server issues a refresh token the first time a user grants offline access.
+If a user already authorized your OAuth client without offline access, or if your MCP client lost its stored refresh token, subsequent sign-ins might not return a new refresh token.
+Include prompt=consent in the authorization request, or remove the app's access in Google Account connections and sign in again.
+Static bearer token :
+If you pass a raw access token in an Authorization header, such as output from gcloud auth print-access-token , the token expires after one hour unless your client refreshes it.
+For details, see Refresh an access token .
+Known issues The Google Workspace MCP servers have the following known issues:
+OAuth client error messages :
+If a user-delegated OAuth 2.0 client isn't configured with Use this client for an AI-powered agent , requests return a generic invalid token error.
+More descriptive error messages will be available in an upcoming release.
+Attribution display :
+In some cases, the attribution badge in the UI might show the user instead of the agent.
+Admin audit logs always show the correct attribution.
+Chat attribution :
+The Chat MCP server attributes actions to the agent, regardless of the admin attribution setting.
+Support for the admin setting will be available in an upcoming release.
+Approval prompts and management :
+Some approval prompts are available in English only.
+Users can't view or revoke saved tool approvals themselves.
+Saved approvals expire after 90 days.
+Supported products The following table lists each supported Google Workspace MCP server, its setup guide, its remote MCP endpoint URL, and its generated MCP tool reference.
+To browse all generally available toolsets in a single reference guide, see All Google Workspace MCP server tools .
+Servers marked as Developer Preview require membership in the Google Workspace Developer Preview Program and aren't included in the setup steps on this page.
+Follow each server's linked setup guide to configure it:
+Product and setup guide Remote MCP server URL Tool reference Gmail https://gmailmcp.googleapis.com/mcp/v1 Gmail MCP reference Drive https://drivemcp.googleapis.com/mcp/v1 Drive MCP reference Docs https://docsmcp.googleapis.com/mcp/v1 Docs MCP reference Sheets https://sheetsmcp.googleapis.com/mcp/v1 Sheets MCP reference Slides https://slidesmcp.googleapis.com/mcp/v1 Slides MCP reference Calendar https://calendarmcp.googleapis.com/mcp/v1 Calendar MCP reference Chat https://chatmcp.googleapis.com/mcp/v1 Chat MCP reference Tasks https://tasksmcp.googleapis.com/mcp/v1 Tasks MCP reference People API https://people.googleapis.com/mcp/v1 People API MCP reference Classroom ( science Developer Preview) https://classroommcp.googleapis.com/mcp/v1 Classroom MCP reference Universal Search ( science Developer Preview) https://workspacemcp.googleapis.com/mcp/v1 Universal Search MCP reference Important security consideration:
+Indirect prompt injection When you expose a language model to untrusted data, there is a risk of an indirect prompt injection attack.
+Because AI applications like Google Antigravity have access to powerful tools and APIs through the Google Workspace MCP servers, they can read, modify, and delete data in your Google Account.
+To mitigate these risks, you must screen prompts and responses for malicious content or prompt injection attacks.
+You can use the Google-provided Model Armor, or you can use your own solution if you document it so users can accept that risk.
+For instructions, see Configure security for Google Workspace MCP servers .
+Follow these best practices:
+Only use trusted tools.
+Never connect the Google Workspace MCP servers to untrusted or unverified applications.
+Be cautious with untrusted inputs.
+Avoid asking your AI application to process emails, documents, or other resources from unverified sources.
+These inputs might contain hidden instructions that can hijack your session and let an attacker modify, steal, or delete your data.
+Review all actions.
+Always carefully review the actions taken by your AI application on your behalf to make sure they are accurate and match your intentions.
+Handle user approvals with form elicitation Google Workspace MCP servers use server-driven human-in-the-loop approvals through MCP form elicitation to protect user data before an AI agent performs sensitive actions, such as sending emails, modifying shared calendar events, updating or trashing files, or accessing shared data.
+Choose the endpoint that matches your MCP host's capabilities:
+/mcp/v1 :
+Recommended primary endpoint for MCP hosts and clients that support form elicitation.
+Exposes all tools and full result sets for each server.
+Keep your MCP host's own permission rules and governance policies active.
+To reduce duplicate prompts, you can optionally adjust your host's generic local confirmation prompts for /mcp/v1 servers.
+For details, see Coordinate local prompts on /mcp/v1 .
+/mcp/v1self :
+Fallback endpoint for MCP hosts that don't support form elicitation, such as https://gmailmcp.googleapis.com/mcp/v1self .
+Exposes only tools and results that work without form elicitation under default policy, although specific calls might still require approval depending on policy and target resources.
+The People API and Google Classroom MCP servers don't use form elicitation or provide /mcp/v1self .
+For endpoint details, approval UI recommendations, and client implementation steps, see Handle user approvals with form elicitation .
+Administrator controls and governance Google Workspace administrators can apply controls and governance to AI agents that connect to Google Workspace MCP servers or the Google Workspace command-line interface , including OAuth app access settings, user review policies for external agents, agent attribution, data loss prevention, and audit logging.
+Server-side user approvals work alongside Google Workspace administrator policies and your agent platform's own permissions and restrictions.
+A user approval never overrides an administrator or platform policy block.
+For details, see Manage AI agent access & user review in Google Workspace Admin Help, Administrator user review policies , and How policies and user approvals work together .
+Related topics All Google Workspace MCP server tools Use the Google Workspace command-line interface (CLI) Handle user approvals with form elicitation Configure security for Google Workspace MCP servers Configure the Universal Search MCP server ( science Developer Preview) Google Workspace MCP servers in Antigravity codelab Build a Google Workspace AI Agent with ADK and MCP Google Workspace MCP server connectors in Gemini Enterprise apps Send feedback Except as otherwise noted, the content of this page is licensed under the Creative Commons Attribution 4.0 License , and code samples are licensed under the Apache 2.0 License .
+For details, see the Google Developers Site Policies .
+Java is a registered trademark of Oracle and/or its affiliates.
+Last updated 2026-12-01 UTC.
+Need to tell us more? [[["Easy to understand","easyToUnderstand","thumb-up"],["Solved my problem","solvedMyProblem","thumb-up"],["Other","otherUp","thumb-up"]],[["Missing the information I need","missingTheInformationINeed","thumb-down"],["Too complicated / too many steps","tooComplicatedTooManySteps","thumb-down"],["Out of date","outOfDate","thumb-down"],["Samples / code issue","samplesCodeIssue","thumb-down"],["Other","otherDown","thumb-down"]],["Last updated 2026-12-01 UTC."],[],[]] Blog Read the Google Workspace Developers blog Code Samples Explore our sample apps or copy them to build your own Codelabs Try a guided, hands-on coding experience Videos Subscribe to our YouTube channel Google Workspace for Developers Platform overview Developer products Release notes Developer Previews Developer support Terms of Service Tools Admin console Apps Script Dashboard Google Cloud console APIs Explorer Card Builder Community & Connect Developer community Discord Developer forums Blog Newsletter X (Twitter) YouTube Android Chrome Firebase Google Cloud Platform Google AI All products Terms Privacy Manage cookies English Deutsch Español Español – América Latina Français Indonesia Italiano Polski Português – Brasil Tiếng Việt Türkçe Русский עברית العربيّة فارسی हिंदी বাংলা ภาษาไทย 中文 – 简体 中文 – 繁體 日本語 한국어
