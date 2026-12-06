@@ -98,6 +98,9 @@ def granted():
 
 
 def load_policy(path):
+    if os.path.dirname(os.path.abspath(path)) == os.path.join(os.path.dirname(HERE), "policies"):
+        print(f"Note: {os.path.basename(path)} is an example policy, not a recommendation; "
+              "use your organization's own (references/scopes.md).\n")
     rules = []
     for n, line in enumerate(Path(path).read_text().splitlines(), 1):
         line = line.split("#", 1)[0].strip()
@@ -171,7 +174,8 @@ def cmd_baseline(args):
     for _, pins in pinned().values():
         seen += [s for s in pins if s not in seen]
     print("# Workspace MCP scope policy. First match wins.")
-    print("# Generated from the scopes claude_setup.sh pins; edit to your org's rules.")
+    print("# Generated from the scopes claude_setup.sh pins. A starting point only:")
+    print("# your organization decides what to allow, deny or review (references/scopes.md).")
     print("# allow: may be pinned/granted. deny: must not be. review: undecided.")
     for s in sorted(seen, key=short):
         print(f"allow  {short(s)}")

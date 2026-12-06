@@ -8,7 +8,7 @@ help:
 	@echo "make setup     turn on APIs, install the downloaded OAuth client, register, sign in what needs it"
 	@echo "make status    which servers hold a sign-in Google still accepts"
 	@echo "make scopes    new advertised scopes and unregistered Workspace MCP services (network, gcloud)"
-	@echo "make audit POLICY=file   pinned and granted scopes against an org policy"
+	@echo "make audit POLICY=file   pinned and granted scopes against your org policy"
 	@echo "make install   install the google-workspace-mcp plugin from this checkout (user scope)"
 	@echo "make lint      shellcheck on every .sh, ruff on the Python helpers"
 	@echo "make validate  claude plugin validate on the marketplace and the plugin"
@@ -28,8 +28,9 @@ status:
 scopes:
 	./mcp_scopes.sh diff --services
 
-POLICY ?= plugin/skills/google-workspace-mcp/policies/baseline.policy
+# No default: each organization supplies its own policy file.
 audit:
+	@test -n "$(POLICY)" || { echo "usage: make audit POLICY=path/to/your-org.policy (examples in plugin/skills/google-workspace-mcp/policies/)"; exit 2; }
 	./mcp_scopes.sh audit $(POLICY) --granted
 
 # Registers this checkout as the workspace-mcp-claude marketplace (a no-op once

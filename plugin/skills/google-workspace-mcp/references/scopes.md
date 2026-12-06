@@ -14,6 +14,40 @@ changes when Google adds tools. Granted is what Google actually handed out,
 which is the set an audit cares about. Google's guide publishes a fourth list
 (27 scopes on 2026-12-01, against 56 advertised); `install-friction.md` §5.
 
+## Your organization sets the policy
+
+There is no correct default. Which scopes an agent may hold is a decision for
+each organization's security, privacy and compliance owners, and it differs
+between organizations: one allows sending mail, another allows read-only
+access, another blocks Gmail entirely. This repository supplies the tooling,
+not the decision.
+
+- **The 56 scopes `claude_setup.sh` pins are this repository's choice**: every
+  scope the servers advertise, so every tool works. They are not a
+  recommendation. Narrow them with your policy (`pin POLICY --write`) **before
+  the first sign-in**.
+- **The files in `policies/` are examples.** Copy one as a starting point, or
+  start from `baseline` output, and keep your organization's policy in your
+  own repository, under review like any other security configuration.
+- **Client-side checks detect; they do not enforce.** `audit` reports a
+  scope outside policy; it cannot stop a user granting one. Enforcement is in
+  the Google Admin console (Security → API controls → App access control →
+  the OAuth client → Specific Google data, or Blocked); see "What enforces it".
+
+Setting up a policy for an organization:
+
+1. Decide, per Workspace product, what agents may do: read, create, send or
+   share, delete. `servers.md` lists which scopes allow what; Google's
+   per-server tool lists show which tool needs which scope.
+2. Write it as `allow`/`deny`/`review` rules, ending with `review *` or
+   `deny *` so a scope Google adds later is not allowed by accident.
+3. `./mcp_scopes.sh pin org.policy --write`, then `./claude_setup.sh` for the
+   servers it names, then sign in.
+4. Enforce the same list in the Admin console for the OAuth client.
+5. Run `./mcp_scopes.sh audit org.policy --granted` after sign-ins and on a
+   schedule, and `diff --services` to catch new scopes and services, which
+   then need a decision.
+
 ## Check
 
 ```bash
@@ -40,8 +74,8 @@ the changed servers in again.
 
 ## Audit against a policy
 
-Each organization decides what it allows, so the rules live in a policy file,
-not in the scripts:
+Each organization writes its own rules in a policy file (see "Your
+organization sets the policy"); the scripts hold no opinion. The format:
 
 ```
 # first match wins; a glob without :// is relative to https://www.googleapis.com/auth/
@@ -77,7 +111,7 @@ A typical delta: Google adds a scope; `diff` shows `+`; `audit --advertised`
 shows how the policy classifies it; under `review *` it stays out until
 someone adds an `allow` or `deny` line; `pin --write` then picks it up or not.
 
-Example policies in `policies/`:
+Example policies in `policies/`, starting points rather than recommendations:
 
 | File | Rules |
 |---|---|

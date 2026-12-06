@@ -1,3 +1,5 @@
+# EXAMPLE, not a recommendation.
+# Your organization decides its own rules: references/scopes.md, "Your organization sets the policy".
 # Read-only: the servers can look, never change. First match wins.
 allow  *.readonly
 allow  gmail.metadata
