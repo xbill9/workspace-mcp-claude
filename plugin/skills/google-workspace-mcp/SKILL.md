@@ -18,6 +18,7 @@ Scripts (run from the user's project directory, never `cd` into the skill):
 | `${CLAUDE_SKILL_DIR}/scripts/bootstrap.sh` | enable APIs, install the OAuth client from its downloaded JSON, register servers, sign in only those that need it; safe to re-run |
 | `${CLAUDE_SKILL_DIR}/scripts/oauth_metadata.sh` | optional: publish your own copy of the offline-access OAuth metadata (public Cloud Storage object); writes `~/oauth_metadata_url.txt` |
 | `${CLAUDE_SKILL_DIR}/scripts/claude_setup.sh` | register the 9 servers + `workspace-developer` with pinned scopes and `authServerMetadataUrl` (`~/oauth_metadata_url.txt`, else the repo's `plugin/oauth/google-offline.json`); leaves unchanged servers and their sign-ins alone, `FORCE=1` overrides |
+| `${CLAUDE_SKILL_DIR}/scripts/mcp_scopes.py` | scopes: `show`, `diff [--services]`, `baseline`, `audit POLICY`, `pin POLICY [--write]`; run `diff` before any sign-in (`references/scopes.md`) |
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_login.sh` | sign-in without a terminal: `start <server>` prints the Google URL, `check <server>` confirms |
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_status.sh` | per server: registered, token held, minutes left; `--verify` asks Google whether each token is still accepted; `--need-login` prints the servers that need a sign-in |
 | `${CLAUDE_SKILL_DIR}/scripts/mcp_test.sh` | read-only test of every server; pass/fail computed from tool results |

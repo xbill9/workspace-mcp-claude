@@ -106,6 +106,8 @@ tools (hosts without it use `/mcp/v1self`) and brings the AI Tools Addendum;
 The whole path: Quick setup in the console, add the localhost redirect URI,
 download the JSON, `make setup`.
 
+Checking, tracking and auditing scopes against an org policy: `scopes.md`.
+
 ## What would remove the manual steps
 
 - Client ID metadata documents or dynamic client registration on

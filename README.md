@@ -91,6 +91,9 @@ Reports, without credentials, each server's advertised MCP versions, negotiated 
 ### `mcp_status.sh`
 Shows, per server, whether it is registered for this directory, whether Claude Code holds a token, and the minutes until it expires. `--verify` also asks Google whether each token is still accepted and reports revoked ones. `--need-login` prints only the servers that need signing in (no token, revoked, or expired without a refresh token). Token values are never printed.
 
+### `mcp_scopes.sh`
+Scopes per server: pinned (`claude_setup.sh`), advertised (each server's `scopes_supported`) and granted (Google's tokeninfo). `show`, `diff [--services]` (new scopes and new Workspace MCP services), `baseline`, `audit POLICY` and `pin POLICY [--write]` against an org policy file of `allow`/`deny`/`review` rules. Examples in `plugin/skills/google-workspace-mcp/policies/`; details in [`scopes.md`](plugin/skills/google-workspace-mcp/references/scopes.md).
+
 ### `mcp_login.sh`
 Signs in without an interactive terminal (for example from Claude Code's Bash tool): `./mcp_login.sh start gmail` prints the Google sign-in URL and waits on `localhost:8765`; after Allow in the browser, `./mcp_login.sh check gmail` confirms. `start` drops the server's existing sign-in.
 

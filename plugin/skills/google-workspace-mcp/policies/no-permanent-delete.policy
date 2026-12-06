@@ -1,0 +1,5 @@
+# Everything the servers advertise, except the two scopes that allow permanent
+# deletion of mail (servers.md). First match wins.
+deny   https://mail.google.com/   # full Gmail access, including permanent delete
+deny   gmail.messages.delete
+allow  *

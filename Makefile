@@ -1,12 +1,14 @@
 # Workspace MCP for Claude Code: setup scripts and the google-workspace-mcp plugin.
 
-.PHONY: all help setup status install lint validate manifest check probe test clean
+.PHONY: all help setup status scopes audit install lint validate manifest check probe test clean
 
 all: help
 
 help:
 	@echo "make setup     turn on APIs, install the downloaded OAuth client, register, sign in what needs it"
 	@echo "make status    which servers hold a sign-in Google still accepts"
+	@echo "make scopes    new advertised scopes and unregistered Workspace MCP services (network, gcloud)"
+	@echo "make audit POLICY=file   pinned and granted scopes against an org policy"
 	@echo "make install   install the google-workspace-mcp plugin from this checkout (user scope)"
 	@echo "make lint      shellcheck on every .sh, ruff on the Python helpers"
 	@echo "make validate  claude plugin validate on the marketplace and the plugin"
@@ -22,6 +24,13 @@ setup:
 
 status:
 	./mcp_status.sh --verify
+
+scopes:
+	./mcp_scopes.sh diff --services
+
+POLICY ?= plugin/skills/google-workspace-mcp/policies/baseline.policy
+audit:
+	./mcp_scopes.sh audit $(POLICY) --granted
 
 # Registers this checkout as the workspace-mcp-claude marketplace (a no-op once
 # added), refreshes it, and reinstalls so a version bump is picked up. It does

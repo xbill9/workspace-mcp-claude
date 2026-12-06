@@ -1,0 +1,7 @@
+# Read-only: the servers can look, never change. First match wins.
+allow  *.readonly
+allow  gmail.metadata
+allow  calendar.events.freebusy
+allow  calendar.freebusy
+allow  userinfo.profile
+deny   *
