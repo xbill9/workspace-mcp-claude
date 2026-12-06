@@ -1,0 +1,87 @@
+# Workspace MCP install: Google's claims against a measured Claude Code install
+
+Google's GA announcement (2026-11-24) describes the Workspace MCP servers as
+simple to connect. This page sets each claim beside what installing them in
+Claude Code took, measured in this repository between 2026-10-04 and
+2026-12-06 (Claude Code 2.1.289 to 2.1.337), and says who can close each gap:
+Google, Anthropic (Claude Code), or client-side tooling.
+
+Sources for Google's wording:
+[Workspace Updates, 2026-11-24](https://workspaceupdates.googleblog.com/2026/11/mcp-servers-cli-standardized-usage-tiers-now-available.html) (WU),
+[Workspace blog, 2026-11-24](https://workspace.google.com/blog/product-announcements/built-for-trust-and-control-new-ai-agent-protections-and-developer-tools-in-google-workspace?hl=en) (WB),
+[Configure the Google Workspace MCP servers](https://developers.google.com/workspace/guides/configure-mcp-servers), last updated 2026-12-01 (Guide).
+
+## What Google gets right
+
+- 🟢 **Hosted servers, no code.** Nine Streamable HTTP endpoints; nothing to
+  run. All nine passed `mcp_test.sh` once signed in.
+- 🟢 **Quick setup for personal use.** One console page creates the project,
+  turns on the APIs and MCP services and makes an agent OAuth client, with no
+  consent-screen setup (Guide).
+- 🟢 **Confirmation prompts on the server.** Sensitive actions ask through MCP
+  form elicitation, which Claude Code supports (`general-availability.md`).
+- 🟢 **Refresh tokens work** once the client asks for offline access: all nine
+  servers renewed without a browser after the metadata workaround (2026-11-29).
+
+## The gaps
+
+| # | Google says | Measured in Claude Code | Who can close it |
+|---|---|---|---|
+| 1 | "configure a project, enable the APIs and MCP services, and create an OAuth client on a single page" (Guide) | The page is one step of several: add Claude Code's redirect URI by hand (the page's examples are Antigravity's and claude.ai's), download the secret, configure the Chat app on a second page to send Chat messages, register nine servers, sign in nine times. The Guide mentions "Claude Code" 0 times. | Google (docs, redirect presets) |
+| 2 | "without custom integration code", "pre-built tools out of the box" (WU) | True for the servers. Each client still registers nine servers with a client ID and secret; the Guide's own Claude and Antigravity steps end "Repeat these steps for each Google Workspace server". | Google (one endpoint or a bundle); clients (import a set) |
+| 3 | "Since Google fully manages these tools" (WU) | The user manages the OAuth client: Google's authorization server publishes no `registration_endpoint` and no client ID metadata document support, so no MCP client can register itself. Claude Code's message for Google-hosted servers without a client: "Incompatible auth server: does not support dynamic client registration". | Google |
+| 4 | (implied by 1–3: scriptable setup) | No API for the client. `gcloud iap oauth-clients` is deprecated and, per its help, shut down 2026-03-19; `gcloud iam oauth-clients` accepts only `cloud-platform`, `openid`, `email`, `groups`. gcloud has no Chat command group. Consent screen, client, agent checkbox and Chat app are console-only. | Google |
+| 5 | "scoped sign-in" (WU, WB) | Nine sign-ins, one grant. All nine servers share one OAuth client, and revoking any one token revoked them all (measured: revoking Drive took Gmail). A client that revokes the old token on re-sign-in turns one re-auth into nine. | Google (grant model); Anthropic (revoke on re-sign-in) |
+| 6 | "streamlined way to connect" (WB) | Sign-ins expired hourly by default. The Guide's own troubleshooting says Web clients "default to online access" and need `access_type=offline` or `offline_access`. A spec-following MCP client sends neither: Google's metadata advertises `openid`, `email`, `profile` only. Fixed here by serving a copy of Google's metadata with `access_type=offline&prompt=consent`. Google's endpoint accepted `offline_access` on 2026-12-06 (refresh issuance not measured). | Google (offline by default for agent clients); Anthropic (an offline option for user config) |
+| 7 | "least-privilege scopes" (WB) | Three scope lists: Guide 27, servers' `scopes_supported` 56, consent screen whatever was pasted. An Internal consent screen granted all 56 while listing 27 (2026-11-29). Quick setup has no scope list. Nothing announces new scopes; `mcp_scopes.py diff` exists because of that. | Google |
+| 8 | (GA rollout) | Two enables per product (17 services). The Guide's enable-API link omits `tasks.googleapis.com`. gcloud also offers `classroommcp` and `workspacemcp` services that the Guide does not set up. The Guide changed between 2026-11-24 and 2026-12-01. | Google |
+| 9 | (errors) | A client without the agent checkbox gets "a generic invalid token error" (Guide). Revoked servers still show `✔ Connected` in `claude mcp list`, because most answer `tools/list` without a token. | Google (error text); Anthropic (status) |
+| 10 | "admins to manage agent access in the admin console just like traditional apps" (WU) | Not tested here. WU also says "we will roll out more granular agent policies and controls", and WB lists Gmail AI access restrictions as coming. Client-side, scopes can be audited (`mcp_scopes.py audit`) but not enforced. | Google |
+
+## Effort, counted
+
+| | Google's description | Claude Code, measured |
+|---|---|---|
+| Console pages | 1 | 1–2 (Quick setup; Chat app for sending messages), or 4 without Quick setup |
+| Values typed by hand | client name, redirect URI | client name, redirect URI, plus moving the secret file |
+| Server registrations | — | 9 |
+| Browser consent pages | — | 9, each a full consent page |
+| Re-sign-ins without offline access | — | 9 an hour |
+| Steps no script can do | — | consent screen, client, agent checkbox, Chat app, secret download, each Allow |
+
+## Where the gap is Claude Code's
+
+- No user-config way to add `access_type=offline` or `offline_access` without
+  pinning it in scopes; Claude Code 2.1.337 has `appendOfflineAccess`,
+  `authorizationUrl` and `tokenUrl`, and `claude mcp add-json` dropped the
+  latter two from a user server (2026-12-06).
+- Revoking a server's old token on re-sign-in, which Google applies to the
+  whole shared grant.
+- `✔ Connected` for servers whose token was revoked.
+
+## What Google will say, and the answer
+
+- **"Use Quick setup."** It covers one of the ten gaps (consent-screen setup)
+  and parts of 1 and 4, for one personal account. Multi-user setups still go
+  through the full console path.
+- **"Hourly sign-in is the client's job."** The Guide documents the fix, but
+  Google's metadata does not advertise `offline_access`, so a client that
+  follows the MCP spec has no signal to send it.
+- **"Use the Workspace CLI."** A different product with its own sign-in; not
+  measured here.
+- **"Admins have controls."** Announced, partly "coming"; not measured here.
+  Developers installing for themselves still face 1–9.
+
+## What would close most of it
+
+1. Client ID metadata documents or dynamic client registration on
+   `accounts.google.com` (gaps 3, 4).
+2. Offline access by default for clients marked as AI-powered agents, or
+   `offline_access` in the advertised scopes (6).
+3. One grant per server, or one endpoint for all of Workspace (2, 5).
+4. One published scope list that matches `scopes_supported`, with a changelog (7).
+5. A Claude Code section in the Guide, with the localhost redirect preset (1).
+
+Evidence: `plugin/skills/google-workspace-mcp/references/install-friction.md`,
+`known-issues.md`, `scopes.md`, `general-availability.md`, and
+`docs/article/evidence/`.
