@@ -1,0 +1,11 @@
+# Admin console > AI and agents > Settings > External agent access (admin.google.com/ac/managedsettings/1097476177575/externalagents), 2026-12-07
+Before: Agent attribution BETA, applied at glitnir.com: "Attribute to agent or user based on context" (selected)
+Changed and saved 2026-12-07 ~15:47 EST: "Always attribute to the agent" (selected). Page note: "Most changes take effect in a few minutes."
+Left on by the user's decision.
+
+# Test events after the change
+15:47 EST  Claude Code tool calls through the signed-in servers: tasks list_task_lists, gmail list_labels (read-only).
+           OAuth log events record Grant and Revoke only; tool calls do not appear there.
+15:48:46 EST  One consent on client knsm7p (redirect localhost:3118, scope tasks.readonly, code not exchanged) -> expected one Grant row.
+15:52 EST  OAuth log events (last 7 days): newest row 15:37:50 (Google Chrome, By an agent False); the 15:48 Grant not yet ingested.
+Result: PENDING
