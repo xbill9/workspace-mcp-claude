@@ -1,7 +1,7 @@
 ---
 title: "Deploying and Configuring the Google Workspace MCP Servers With Claude Code"
 published: false
-description: "OAuth drives most of a Workspace MCP deployment: a client no API can create, a secret on every machine, nine consents per user on one grant, offline access to request, and scopes typed into three places."
+description: "OAuth drives most of a Workspace MCP deployment: a client set up in the Cloud console, a secret on every machine, nine consents per user on one grant, offline access to request, and scopes typed into three places."
 tags: claudecode, mcp, googleworkspace, oauth
 cover_image: https://raw.githubusercontent.com/xbill9/workspace-mcp-claude/main/docs/article/devto-cover-scale.68564a65.jpg
 ---
@@ -14,7 +14,7 @@ https://github.com/xbill9/workspace-mcp-claude
 
 #### The Short Version
 
-Google hosts the nine servers. What an organization deploys and configures around them is mostly OAuth: a consent screen and a client created in the console because no API creates them, a client ID and secret on every user's machine, nine consent pages per user that share one grant, offline access requested so sign-ins outlast an hour, and one scope decision typed into the consent screen, the Admin console and the client configuration. The one-page setup Google points to creates a client that "works only for your Google Account". Outside OAuth, an organization adds a Chat app page and shares one daily request ceiling per product across everyone on the project, and the Admin console's agent list leaves these clients out.
+Google hosts the nine servers. What an organization deploys and configures around them is mostly OAuth: a consent screen and a client set up by hand in the Google Cloud console, a client ID and secret on every user's machine, nine consent pages per user that share one grant, offline access requested so sign-ins outlast an hour, and one scope decision typed into the consent screen, the Admin console and the client configuration. The one-page setup Google points to creates a client that "works only for your Google Account". Outside OAuth, an organization adds a Chat app page and shares one daily request ceiling per product across everyone on the project, and the Admin console's agent list leaves these clients out.
 
 ---
 
@@ -271,7 +271,7 @@ The goal of this article was to measure what deploying and configuring the Googl
 - 🟢 **Nine servers work and stay signed in** with refresh tokens, once the client asks for offline access.
 - 🟢 **Confirmation rules exist** in the Admin console, per organizational unit or group.
 - 🟢 **Per-client scope enforcement exists**, through App access control.
-- ❌ **No API creates the OAuth client**, and Google's authorization server offers no client registration.
+- ❌ **The OAuth client is a console step**, and Google's authorization server offers no client registration.
 - ❌ **Nine sign-ins per user**, and one revoke takes all nine.
 - ❌ **The agent list and the audit log's agent columns leave out** the Claude Code client.
 - ⚠️ **Three scope lists disagree**, and each organization types its policy into three places.
