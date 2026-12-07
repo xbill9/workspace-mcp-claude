@@ -1,12 +1,12 @@
 ---
-title: "Google Workspace MCP Was Built for One Developer: Rolling It Out With Claude Code"
+title: "Deploying and Configuring the Google Workspace MCP Servers With Claude Code"
 published: false
-description: "Google calls the Workspace MCP servers simple to connect, and for one account they are. Rolling them out to an organization with Claude Code means an OAuth client no API can create, scope lists typed by hand into two consoles, nine sign-ins per person, a shared daily quota, and an Admin console that leaves these clients out of its agent list."
+description: "OAuth drives most of a Workspace MCP deployment: a client no API can create, a secret on every machine, nine consents per user on one grant, offline access to request, and scopes typed into three places."
 tags: claudecode, mcp, googleworkspace, oauth
 cover_image: https://raw.githubusercontent.com/xbill9/workspace-mcp-claude/main/docs/article/devto-cover-scale.68564a65.jpg
 ---
 
-This article provides a step by step assessment of rolling out the Google Workspace remote MCP servers with Claude Code beyond a single developer. It walks each step an organization takes, from the OAuth client to the Admin console, and records which steps can be scripted and which stay manual.
+This article provides a step by step guide to deploying and configuring the Google Workspace remote MCP servers with Claude Code for an organization. OAuth drives most of it: the client, its consent screen, its scopes and its tokens decide what an administrator builds, what every user repeats, and what stays manual.
 
 https://github.com/xbill9/workspace-mcp-claude
 
@@ -14,7 +14,7 @@ https://github.com/xbill9/workspace-mcp-claude
 
 #### The Short Version
 
-Google built the Workspace MCP servers for one developer with one account. The one-page setup Google points to creates a client that "works only for your Google Account". Everything an organization needs beyond that is manual or missing: an OAuth client no API can create, scope lists typed by hand into two consoles, a client secret on every user's machine, nine sign-ins per person, one daily request ceiling per product shared by everyone on the project, and an Admin console whose agent list leaves these clients out.
+Google hosts the nine servers. What an organization deploys and configures around them is mostly OAuth: a consent screen and a client created in the console because no API creates them, a client ID and secret on every user's machine, nine consent pages per user that share one grant, offline access requested so sign-ins outlast an hour, and one scope decision typed into the consent screen, the Admin console and the client configuration. The one-page setup Google points to creates a client that "works only for your Google Account". Outside OAuth, an organization adds a Chat app page and shares one daily request ceiling per product across everyone on the project, and the Admin console's agent list leaves these clients out.
 
 ---
 
@@ -43,7 +43,7 @@ The posts describe hosts only as AI agents and third-party AI tools, and name no
 
 #### Step 1 — Count What Grows With Each User
 
-Every rollout step is paid either once per organization or once per user. The per-user steps are the ones that multiply.
+Every deployment step is paid either once per organization or once per user. The per-user steps are the ones that multiply. Six of the ten rows below are OAuth: the consent screen, the client, the scope policy, the client secret, the consent pages and the re-sign-in after a revoke.
 
 | Step | Per organization | Per user | Scriptable |
 |---|---|---|---|
@@ -266,7 +266,7 @@ For one developer, Quick setup plus `make setup` from the repository gives nine 
 
 #### Summary
 
-The goal of this article was to measure what rolling out the Google Workspace MCP servers with Claude Code takes beyond one developer. The key to the assessment was splitting every step into what an organization does once and what each user repeats, then checking each against Google's tools and Admin console. The results were:
+The goal of this article was to measure what deploying and configuring the Google Workspace MCP servers with Claude Code takes for an organization. The key to the assessment was following the OAuth client through every step, split into what an organization does once and what each user repeats, then checking each against Google's tools and Admin console. The results were:
 
 - 🟢 **Nine servers work and stay signed in** with refresh tokens, once the client asks for offline access.
 - 🟢 **Confirmation rules exist** in the Admin console, per organizational unit or group.
