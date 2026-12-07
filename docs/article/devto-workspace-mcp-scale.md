@@ -14,7 +14,7 @@ https://github.com/xbill9/workspace-mcp-claude
 
 #### The Short Version
 
-Google hosts the nine servers. What an organization deploys and configures around them is mostly OAuth: a consent screen and a client set up by hand in the Google Cloud console, a client ID and secret on every user's machine, nine consent pages per user that share one grant, offline access requested so sign-ins outlast an hour, and one scope decision typed into the consent screen, the Admin console and the client configuration. The one-page setup Google points to creates a client that "works only for your Google Account". Outside OAuth, an organization adds a Chat app page and shares one daily request ceiling per product across everyone on the project, and the Admin console's agent list leaves these clients out.
+Google hosts the nine servers. What an organization deploys and configures around them is mostly OAuth: a consent screen and a client set up by hand in the Google Cloud console, a client ID and secret on every user's machine, nine consent pages per user that share one grant, offline access requested so sign-ins outlast an hour, and one scope decision typed into the consent screen, the Admin console and the client configuration. Google's guide offers two paths: Quick setup, which creates a client that "works only for your Google Account", and a multi-user path through the console, which this article follows. Outside OAuth, an organization adds a Chat app page and shares one daily request ceiling per product across everyone on the project, and the Admin console's agent list leaves these clients out.
 
 ---
 
@@ -120,7 +120,7 @@ Each server runs its own OAuth flow and shows its own consent page, so a user cl
 
 #### Step 6 — Keep the Sign-Ins Alive
 
-Google's guide states that Web application clients default to online access, which ends a sign-in after about an hour, and that a client must ask for offline access to receive a refresh token. A client that follows the MCP specification takes its sign-in settings from Google's metadata, and that metadata advertises only `openid`, `email` and `profile`.
+Google's guide states that Web application clients default to online access, which ends a sign-in after about an hour, and that a client receives a refresh token by sending `access_type=offline` or asking for the `offline_access` scope. A client that follows the MCP specification takes its sign-in settings from Google's metadata, which lists `openid`, `email` and `profile` as its scopes and leaves out `offline_access`, so the client asks for neither.
 
 The repository points every server at a copy of Google's metadata that asks for offline access. All nine hold refresh tokens:
 
@@ -177,7 +177,7 @@ The same scope decision is therefore typed into the consent screen, the Admin co
 
 #### Step 9 — Find the Agent in the Admin Console
 
-The Admin console has a new section, AI and agents, with Agent access controls. On the organization tested it listed 9 agents, all Google agent platform agents. The Claude Code client, marked as an AI-powered agent in Google Cloud, is absent, and the page sends every other connection to App access control.
+The Admin console has a new section, AI and agents, with Agent access controls. On the organization tested it listed 9 agents, all Google agent platform agents. The Claude Code client, with Use this client for an AI-powered agent checked on its Google Cloud client page, is absent, and the page sends every other connection to App access control.
 
 App access control lists it among 108 accessed apps, as a Web app under the consent screen's name, beside three other clients of the same project with the same name. Nothing in the row marks it as an agent.
 
@@ -189,6 +189,8 @@ The OAuth audit log has new columns for agent activity. Every grant and revoke f
 | Agent ID | empty |
 | User approved | empty |
 
+The organization's Agent attribution setting, in beta under AI and agents, Settings, External agent access, was on its default, Attribute to agent or user based on context. Its other options are Always attribute to the user and Always attribute to the agent; the agent option was not tried.
+
 The confirmation rules Google described are present, under AI and agents, Settings, User review for external agents: sending, sharing and editing ask the user for approval unless the user chose to always allow, set per organizational unit or group.
 
 ---
@@ -197,7 +199,7 @@ The confirmation rules Google described are present, under AI and agents, Settin
 
 Google's release notes put each project on the no-cost Standard Tier by default, capped at 5,000 requests per day, per project, per product, with no quota increases available on that tier. More requires the Scaled Tier, which bills MCP requests from the first one starting April 1, 2027.
 
-Every user of an organization's OAuth client draws from the same project, so the ceiling is shared by all of them.
+The same notes say some MCP tools count as multiple requests because they make multiple API calls. Every user of an organization's OAuth client draws from the same project, so the ceiling is shared by all of them.
 
 ---
 
@@ -211,7 +213,7 @@ service   + classroommcp.googleapis.com   Google Classroom MCP API: offered by G
 service   + workspacemcp.googleapis.com   Workspace MCP API: offered by Google, not registered
 ```
 
-It exits 1 when it finds anything, so it can run on a schedule.
+Both services are in limited release, so the nine servers stay as they are. `diff` exits 1 when it finds anything, so it can run on a schedule.
 
 ---
 
@@ -237,12 +239,12 @@ The example policies in the repository are starting points. An organization's po
 
 | Topic | Google's description | Measured with Claude Code |
 |---|---|---|
-| Setup | one page | one page per account; the organization path is the manual console flow |
+| Setup | Quick setup, or a multi-user path | Quick setup covers one account; the multi-user path is console steps for every organization |
 | Management | fully managed by Google | OAuth client created and handed out by the organization |
 | Sign-in | scoped sign-in | nine sign-ins per user, one grant, one revoke takes all nine |
 | Scopes | least privilege | 27 in the guide, 56 advertised, typed into three places |
 | Admin control | manage agents like apps | 🟢 per-client access and confirmation rules; ❌ absent from the agent list |
-| Audit | agent actions logged | ❌ OAuth events record a user, not an agent |
+| Audit | agent actions logged | ❌ OAuth events record a user, with attribution on its default |
 | Scale | Standard Tier free | ⚠️ one daily ceiling per product per project |
 
 ---
@@ -273,11 +275,11 @@ The goal of this article was to measure what deploying and configuring the Googl
 - 🟢 **Per-client scope enforcement exists**, through App access control.
 - ❌ **The OAuth client is a console step**, and Google's authorization server offers no client registration.
 - ❌ **Nine sign-ins per user**, and one revoke takes all nine.
-- ❌ **The agent list and the audit log's agent columns leave out** the Claude Code client.
+- ❌ **The agent list and the audit log's agent columns leave out** the Claude Code client, with agent attribution on its default.
 - ⚠️ **Three scope lists disagree**, and each organization types its policy into three places.
 - ⚠️ **One daily ceiling per product** is shared by every user of the project until it moves to paid usage.
 
-Scope: one Google Workspace organization, one administrator account, one Google Cloud project with an Internal consent screen and one Web application OAuth client shared by all nine servers, Claude Code 2.1.337 on Linux, checked on December 6, 2026. The Admin console was read and no setting was saved, so per-client scope enforcement was not exercised. A rollout to a second user and claude.ai organization connectors were not measured. Google's wording comes from its general availability posts, configuration guide and release notes as fetched that day.
+Scope: one Google Workspace organization, one administrator account, one Google Cloud project with an Internal consent screen and one Web application OAuth client shared by all nine servers, Claude Code 2.1.337 on Linux, checked on December 6, 2026. The Admin console was read and no setting was saved, so per-client scope enforcement and Always attribute to the agent were not exercised. The client's AI-powered agent setting was read on December 7, 2026. A rollout to a second user and claude.ai organization connectors were not measured. Google's wording comes from its general availability posts, configuration guide and release notes as fetched that day.
 
 The strategy for using MCP with Google Workspace from Claude Code was validated with an incremental step by step approach.
 

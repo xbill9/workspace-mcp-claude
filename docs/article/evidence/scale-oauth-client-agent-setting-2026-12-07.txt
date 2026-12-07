@@ -1,0 +1,8 @@
+# Google Auth Platform > Clients > client knsm7p (Web application), project comglitn, read 2026-12-07.
+# Read from the console page DOM with Chrome; nothing was saved. Same client as the Dec 6 audit-log rows (knsm7p).
+Page title: "Client ID for Web application"
+Name: claude-workspace-mcp
+Creation date: October 4, 2026
+Authorized redirect URIs: 4 (http://localhost:8765/callback, https://claude.ai/api/mcp/auth_callback, https://antigravity.google/oauth-callback, http://localhost:3118/callback)
+Checkbox "Use this client for an AI-powered agent": checked
+Note on page: "It may take 5 minutes to a few hours for settings to take effect"
