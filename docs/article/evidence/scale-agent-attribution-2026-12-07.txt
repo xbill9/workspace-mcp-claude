@@ -8,4 +8,7 @@ Left on by the user's decision.
            OAuth log events record Grant and Revoke only; tool calls do not appear there.
 15:48:46 EST  One consent on client knsm7p (redirect localhost:3118, scope tasks.readonly, code not exchanged) -> expected one Grant row.
 15:52 EST  OAuth log events (last 7 days): newest row 15:37:50 (Google Chrome, By an agent False); the 15:48 Grant not yet ingested.
-Result: PENDING
+16:04 EST  OAuth log: still no row after 15:37:50; the unexchanged 15:48 consent had not produced a Grant row.
+16:04:47 EST  Second consent on client knsm7p (localhost:3118, tasks.readonly), code exchanged for an access token (no refresh token, not revoked) -> expected one Grant row.
+16:05:38 EST  OAuth log: newest row still 15:37:50.
+Result: PENDING (log ingestion lag; the 15:37:50 Chrome Grant was visible by 15:48)
