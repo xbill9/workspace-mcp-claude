@@ -11,4 +11,13 @@ Left on by the user's decision.
 16:04 EST  OAuth log: still no row after 15:37:50; the unexchanged 15:48 consent had not produced a Grant row.
 16:04:47 EST  Second consent on client knsm7p (localhost:3118, tasks.readonly), code exchanged for an access token (no refresh token, not revoked) -> expected one Grant row.
 16:05:38 EST  OAuth log: newest row still 15:37:50.
-Result: PENDING (log ingestion lag; the 15:37:50 Chrome Grant was visible by 15:48)
+Result: see "Result, read 2026-12-11" below.
+
+## Result, read 2026-12-11 (Reporting > Audit and investigation > OAuth log events, last 7 days, "Showing 1–50 of 153 results")
+Setting re-read on External agent access: "Always attribute to the agent" checked, applied at glitnir.com.
+knsm7p (Claude Code client) rows on the first 50: 14, all Grant.
+Grants after the 15:47 switch:
+ 2026-12-07T16:04:42-05:00 Grant tasks.readonly            By an agent = False, Agent ID empty, User approved empty
+ 2026-12-10T11:47:30-05:00 Grant drive, drive.file, drive.readonly  By an agent = False, Agent ID empty, User approved empty
+All 50 rows on the page: By an agent = False; Agent ID empty; User approved empty.
+Result: with Always attribute to the agent on, grants from the agent-marked Claude Code client are still recorded as user actions.
