@@ -59,8 +59,24 @@ Probe: Claude Code's exact request (2026-07-28, elicitation {form,url}), list_ev
           Except when user always allows ON; Internal data access = Allow  (identical to 2026-12-06)
 18:17:41  -> BLOCKED-DLP  (original behavior back)
 Edit panel note on this setting: "These settings apply only to Workspace MCP tools and Workspace CLI, not REST APIs."
-Event created 2026-12-08T02:24:06Z, after the 2026-12-06/07 runs in which calendar passed.
+Calendar organizers outside glitnir.com, 2026-11-20 to 2027-01-31: 34 of 110 events (read 18:2x with the no-elicitation request, after user approval). Last recorded mcp_test.sh calendar PASS before today: 2026-10-05 (session transcripts); no run between then and 2026-12-11 is recorded.
 
 ## Result
 The External data access approval rule causes the block. With it set to Require user approval, a Claude Code read that includes an
 externally organized event returns the DLP/grounding error and no approval prompt; with Allow, the same read succeeds.
+
+## Block test, 2026-12-11 (approved by the user after the first attempt was held)
+18:22:xx  saved External data access = Block
+18:23:22  2026-07-28 + elicitation (Claude Code): BLOCKED-DLP | 2026-07-28 no elicitation: BLOCKED-DLP | 2025-06-18 session + elicitation: BLOCKED-DLP
+18:24:09  same three: BLOCKED-DLP
+          In-session Claude Code mcp__calendar__list_events (2026-12-13): "...restricted by DLP or grounding policies."
+18:24:xx  saved External data access = Require user approval, Except when user always allows checked ("Your settings have been saved.")
+          Page reloaded: all four user-review settings identical to 2026-12-06.
+18:24:54  2026-07-28 + elicitation (Claude Code): BLOCKED-DLP | 2026-07-28 no elicitation: OK, 1 event | 2025-06-18 session + elicitation: OK, 1 event
+
+## Matrix (list_events 2026-12-13, one externally organized event)
+                                      Allow       Require user approval        Block
+2026-07-28 + elicitation (Claude Code) OK          DLP error, no prompt         DLP error
+2026-07-28, no capabilities            not run     event returned, no prompt    DLP error
+2025-06-18 session + elicitation       not run     event returned, no prompt    DLP error
+The DLP/grounding error is the Block response. Under Require user approval Claude Code receives it; the other shapes receive the event with no approval.

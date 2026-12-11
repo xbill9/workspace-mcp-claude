@@ -208,24 +208,20 @@ The OAuth audit log has new columns for agent activity. Every grant and revoke f
 
 The organization's Agent attribution setting, in beta under AI and agents, Settings, External agent access, offers Attribute to agent or user based on context (the default), Always attribute to the user and Always attribute to the agent. Switching it to Always attribute to the agent left the columns as they were. Both grants from the Claude Code client after the switch, on December 7 and December 10, 2026, read By an agent False with Agent ID and User approved empty, as did every other row on the page.
 
-The confirmation rules Google described are present, under AI and agents, Settings, User review for external agents: sending, sharing and editing ask the user for approval unless the user chose to always allow, set per organizational unit or group. At general availability the servers deliver these approvals to the host through MCP form elicitation on `/mcp/v1`. Claude Code 2.1.346 advertises form and URL elicitation on every request, over the stateless MCP protocol version `2026-07-28`. On the organization tested, the approval never reached it. External data access is set to Require user approval, and one calendar event was organized by an account outside the organization. Every Calendar read whose results included that event failed:
+The confirmation rules Google described are present, under AI and agents, Settings, User review for external agents: sending, sharing and editing ask the user for approval unless the user chose to always allow, set per organizational unit or group. At general availability the servers deliver these approvals to the host through MCP form elicitation on `/mcp/v1`. Claude Code 2.1.346 advertises form and URL elicitation on every request, over the stateless MCP protocol version `2026-07-28`. On the organization tested, the approval never reached it. External data access is set to Require user approval, and 34 of the 110 events between November 20, 2026 and January 31, 2027 were organized by accounts outside the organization. Every Calendar read whose results included one of them failed:
 
 ```
-Cannot complete request because one or more events are restricted by DLP or grounding policies.
-```
+Cannot complete request because one or more events aThe External data access setting was then switched to Allow, to Block and back, and the same call was sent in three shapes with the same token:
 
-Sent directly with the same token, the same call behaved differently depending on what the client declared:
+| Request | Allow | Require user approval | Block |
+|---|---|---|---|
+| `2026-07-28`, elicitation advertised (Claude Code) | ✅ events returned | ❌ DLP error, no prompt | ❌ DLP error |
+| `2026-07-28`, no client capabilities | not run | ⚠️ events returned, no prompt | ❌ DLP error |
+| `2025-06-18` session, elicitation advertised | not run | ⚠️ events returned, no prompt | ❌ DLP error |
 
-| Request | Result |
-|---|---|
-| `2026-07-28`, elicitation advertised (Claude Code's request) | ❌ blocked, no prompt |
-| `2026-07-28`, elicitation advertised, `/mcp/v1self` | ❌ blocked |
-| `2026-07-28`, no client capabilities | event returned, no prompt |
-| `2025-06-18` session, elicitation advertised | event returned, no prompt |
+Each change took effect within a minute. Under Allow, `mcp_test.sh` passed for calendar; restoring Require user approval brought the error back. The setting's own note says it applies only to Workspace MCP tools and the Workspace CLI, not REST APIs.
 
-Switching External data access to Allow made the same Claude Code call succeed within a minute, and `mcp_test.sh` passed for calendar. Switching it back to Require user approval brought the error back. The approval rule causes the block, and the setting's own note says it applies only to Workspace MCP tools and the Workspace CLI, not REST APIs.
-
-A Claude Code user therefore sees a data loss prevention error where Google's guide promises an approval prompt, and one external event in a date range is enough to fail the whole read. Ranges without that event, and the other eight servers, worked. An organization that keeps approval on for external data gets failed reads in Claude Code; one that sets it to Allow gives up the prompt.
+Under Require user approval, Claude Code gets the same answer as Block, and no prompt is ever sent. A client that does not advertise elicitation, or uses the older protocol, gets the external events with no prompt either. The approval setting therefore decides which clients fail, and none of the three shapes tested ever asked the user. One externally organized event in a date range is enough to fail the whole read; the other eight servers worked. An organization that keeps approval on for external data gets failed Calendar reads in Claude Code, and one that sets it to Allow gives up the prompt.e; one that sets it to Allow gives up the prompt.
 
 ---
 
@@ -302,7 +298,7 @@ The example policies in the repository are starting points. An organization's po
 | Management | fully managed by Google | OAuth client created and handed out by the organization |
 | Sign-in | scoped sign-in | nine sign-ins per user, one grant, one revoke takes all nine |
 | Client | AI-powered agent setting required | ⚠️ a console checkbox on each client |
-| Approvals | MCP form elicitation | ❌ no prompt; an external calendar event fails the read with a DLP error |
+| Approvals | MCP form elicitation | ❌ no prompt in any request shape; Claude Code gets the Block answer on external calendar events |
 | Terminal | Workspace CLI | 🟢 one incremental sign-in per user; ❌ revoked with the Claude Code client |
 | Scopes | least privilege | 27 in the guide, 56 advertised, typed into three places |
 | Admin control | manage agents like apps | 🟢 per-client access and confirmation rules; ❌ absent from the agent list |
@@ -326,7 +322,7 @@ For one developer, Quick setup plus `make setup` from the repository gives nine 
 - Agent-marked OAuth clients in the Admin console's agent list and in the audit log's agent columns.
 - A Claude Code section in the configuration guide.
 - A revoke that stays with the client it was made on.
-- An approval prompt, instead of a DLP error, when a stateless MCP client that advertises elicitation reads external data.
+- An approval prompt, instead of a DLP error, when a client that advertises elicitation reads external data, and the approval rule applied to clients that do not.
 
 ---
 
@@ -342,11 +338,11 @@ The goal of this article was to measure what deploying and configuring the Googl
 - ❌ **Nine sign-ins per user**, and one revoke takes all nine.
 - ❌ **A revoke on the Claude Code client reached two other clients of the project**, the Workspace CLI's included.
 - ❌ **The agent list and the audit log's agent columns leave out** the Claude Code client, even with Always attribute to the agent on.
-- ❌ **An approval prompt never reached Claude Code**: Calendar reads that included an externally organized event failed with a DLP error.
+- ❌ **No approval prompt was ever sent**: under Require user approval, Claude Code's Calendar reads of externally organized events got the same DLP error as Block, and clients without elicitation got the events unprompted.
 - ⚠️ **Three scope lists disagree**, and each organization types its policy into three places.
 - ⚠️ **One daily ceiling per product** is shared by every user of the project until it moves to paid usage.
 
-Scope: one Google Workspace organization, one administrator account, one Google Cloud project with an Internal consent screen and one Web application OAuth client shared by all nine servers, Claude Code 2.1.337 on Linux, checked on December 6, 2026. Per-client scope enforcement was not exercised. The client's AI-powered agent setting was read on December 7, 2026, when Agent attribution was switched to Always attribute to the agent; the audit log was read again on December 11, 2026, covering grants on December 7 and 10. The log records grants and revokes, so tool calls themselves were not visible in it. The general availability guides were read again on December 11, 2026, with gwscli 1.0.6 on the same machine; the CLI was not signed in again after the revoke. The repository checks were re-run that day with Claude Code 2.1.346: 9 of 9 sign-ins valid, scopes unchanged, 8 of 9 test calls passing. External data access was switched to Allow and back to Require user approval that day to confirm the cause; Block was not tried. A rollout to a second user and claude.ai organization connectors were not measured. Google's wording comes from its general availability posts and release notes as fetched December 6, 2026, and from the configuration and CLI guides as fetched December 11, 2026.
+Scope: one Google Workspace organization, one administrator account, one Google Cloud project with an Internal consent screen and one Web application OAuth client shared by all nine servers, Claude Code 2.1.337 on Linux, checked on December 6, 2026. Per-client scope enforcement was not exercised. The client's AI-powered agent setting was read on December 7, 2026, when Agent attribution was switched to Always attribute to the agent; the audit log was read again on December 11, 2026, covering grants on December 7 and 10. The log records grants and revokes, so tool calls themselves were not visible in it. The general availability guides were read again on December 11, 2026, with gwscli 1.0.6 on the same machine; the CLI was not signed in again after the revoke. The repository checks were re-run that day with Claude Code 2.1.346: 9 of 9 sign-ins valid, scopes unchanged, 8 of 9 test calls passing. External data access was switched to Allow, to Block and back to Require user approval that day; Allow was probed with Claude Code's request only. A rollout to a second user and claude.ai organization connectors were not measured. Google's wording comes from its general availability posts and release notes as fetched December 6, 2026, and from the configuration and CLI guides as fetched December 11, 2026.
 
 The strategy for using MCP with Google Workspace from Claude Code was validated with an incremental step by step approach.
 
