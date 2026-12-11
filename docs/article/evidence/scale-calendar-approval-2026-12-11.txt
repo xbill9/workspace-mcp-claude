@@ -42,4 +42,25 @@ Security > Data protection (DLP rules): "You don't have access" for this account
 ## Reading
 No approval prompt reached Claude Code; the server answered with a DLP/grounding error instead. The block appears only when the
 client advertises elicitation over the 2026-07-28 protocol. That the External data access approval rule is what triggers it is
-consistent with the evidence but was not tested (the setting was not changed).
+confirmed by the cause test below.
+
+## Cause test, 2026-12-11 (EST), External data access changed in the Admin console and restored
+Probe: Claude Code's exact request (2026-07-28, elicitation {form,url}), list_events for 2026-12-13, polled every 30 s.
+18:12:31  setting Require user approval (+ Except when user always allows)  -> BLOCKED-DLP   (baseline)
+18:13:3x  saved External data access = Allow
+18:13:35  -> BLOCKED-DLP
+18:14:06  -> OK  (change effective in under a minute)
+          In-session Claude Code mcp__calendar__list_events (2026-12-13): event returned
+          ./mcp_test.sh calendar: "calendar  PASS  1  0  list_calendars", 1 of 1 servers passed
+18:14:52-18:16:27  -> OK on four polls (setting still Allow)
+          Block: not applied (saving it was not part of the approved change).
+18:17:xx  saved External data access = Require user approval, Except when user always allows checked (original)
+          Page reloaded: External collaboration, Internal collaboration, External data access = Require user approval,
+          Except when user always allows ON; Internal data access = Allow  (identical to 2026-12-06)
+18:17:41  -> BLOCKED-DLP  (original behavior back)
+Edit panel note on this setting: "These settings apply only to Workspace MCP tools and Workspace CLI, not REST APIs."
+Event created 2026-12-08T02:24:06Z, after the 2026-12-06/07 runs in which calendar passed.
+
+## Result
+The External data access approval rule causes the block. With it set to Require user approval, a Claude Code read that includes an
+externally organized event returns the DLP/grounding error and no approval prompt; with Allow, the same read succeeds.
