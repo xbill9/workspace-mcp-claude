@@ -211,7 +211,10 @@ The organization's Agent attribution setting, in beta under AI and agents, Setti
 The confirmation rules Google described are present, under AI and agents, Settings, User review for external agents: sending, sharing and editing ask the user for approval unless the user chose to always allow, set per organizational unit or group. At general availability the servers deliver these approvals to the host through MCP form elicitation on `/mcp/v1`. Claude Code 2.1.346 advertises form and URL elicitation on every request, over the stateless MCP protocol version `2026-07-28`. On the organization tested, the approval never reached it. External data access is set to Require user approval, and 34 of the 110 events between November 20, 2026 and January 31, 2027 were organized by accounts outside the organization. Every Calendar read whose results included one of them failed:
 
 ```
-Cannot complete request because one or more events aThe External data access setting was then switched to Allow, to Block and back, and the same call was sent in three shapes with the same token:
+Cannot complete request because one or more events are restricted by DLP or grounding policies.
+```
+
+The External data access setting was then switched to Allow, to Block and back, and the same call was sent in three shapes with the same token:
 
 | Request | Allow | Require user approval | Block |
 |---|---|---|---|
@@ -221,7 +224,7 @@ Cannot complete request because one or more events aThe External data access set
 
 Each change took effect within a minute. Under Allow, `mcp_test.sh` passed for calendar; restoring Require user approval brought the error back. The setting's own note says it applies only to Workspace MCP tools and the Workspace CLI, not REST APIs.
 
-Under Require user approval, Claude Code gets the same answer as Block, and no prompt is ever sent. A client that does not advertise elicitation, or uses the older protocol, gets the external events with no prompt either. The approval setting therefore decides which clients fail, and none of the three shapes tested ever asked the user. One externally organized event in a date range is enough to fail the whole read; the other eight servers worked. An organization that keeps approval on for external data gets failed Calendar reads in Claude Code, and one that sets it to Allow gives up the prompt.e; one that sets it to Allow gives up the prompt.
+Under Require user approval, Claude Code gets the same answer as Block, and no prompt is ever sent. A client that does not advertise elicitation, or uses the older protocol, receives the external events and the user is never asked. The approval setting therefore decides which clients fail, and none of the three shapes tested ever asked the user. One externally organized event in a date range is enough to fail the whole read; the other eight servers worked. An organization that keeps approval on for external data gets failed Calendar reads in Claude Code, and one that sets it to Allow gives up the prompt.
 
 ---
 
