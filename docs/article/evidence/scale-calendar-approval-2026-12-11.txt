@@ -1,0 +1,45 @@
+# Calendar MCP: Claude Code calls blocked on an externally organized event, 2026-12-11
+# Same OAuth client (knsm7p), same user, same access token for every row. Event details are private and omitted.
+
+## Re-run of the repository checks (GOOGLE_CLOUD_PROJECT=comglitn, Claude Code 2.1.346)
+mcp_status.sh --verify : 9 of 9 servers hold a token Google accepts (all with refresh)
+mcp_test.sh            : 8 of 9 servers passed; calendar FAIL (list_calendars)
+mcp_scopes.sh show --granted : 20/3/5/5/5/12/10/3/2 pinned = advertised = granted
+mcp_scopes.sh diff --services: + classroommcp.googleapis.com, + workspacemcp.googleapis.com
+openid-configuration   : registration_endpoint None, client_id_metadata_document_supported None, scopes ['openid','email','profile']
+
+## Error returned to Claude Code (list_calendars; list_events on any range holding events)
+Cannot complete request because one or more calendars are restricted by DLP or grounding policies.
+Cannot complete request because one or more events are restricted by DLP or grounding policies.
+Ranges with no events (2031-01-01, 2026-12-11 18:00-24:00) and eventType FROM_GMAIL return normally.
+Narrowed to 2026-12-13: one DEFAULT event whose organizer is outside the organization.
+
+## What Claude Code sends (captured with a local logging proxy, claude -p, --strict-mcp-config)
+Requests: server/discover, tools/list, tools/call   (no initialize)
+Headers : mcp-protocol-version: 2026-07-28, mcp-method: tools/call, mcp-name: list_events, User-Agent: claude-code/2.1.346 (sdk-cli)
+params._meta: io.modelcontextprotocol/protocolVersion "2026-07-28",
+              io.modelcontextprotocol/clientInfo {name "claude-code", version "2.1.346"},
+              io.modelcontextprotocol/clientCapabilities {roots {listChanged true}, elicitation {form {}, url {}}},
+              claudecode/toolUseId, progressToken
+Same capture with 2.1.339 and 2.1.345: same protocol version, same DLP error.
+
+## Same list_events call (2026-12-13), sent directly, one variable changed at a time
+2026-07-28 stateless, elicitation {form,url}  (Claude Code's request) : BLOCKED (DLP or grounding)
+2026-07-28 stateless, on /mcp/v1self                                    : BLOCKED
+2026-07-28 stateless, clientCapabilities {}                             : OK, the event is returned, no prompt
+2026-07-28 stateless, no clientCapabilities key                         : HTTP 400 -32602 "Missing or invalid ... clientCapabilities in _meta"
+2025-06-18 session (initialize), elicitation advertised                 : OK, the event is returned, no prompt
+2025-06-18 session, no elicitation                                      : OK
+clientInfo name, User-Agent, a freshly refreshed token, _meta toolUseId/progressToken: no effect
+
+## Admin console, AI and agents > Settings > User review for external agents (read 2026-12-11, unchanged from 2026-12-06)
+External collaboration: Require user approval, Except when user always allows ON
+Internal collaboration: Require user approval, Except when user always allows ON
+External data access : Require user approval, Except when user always allows ON
+Internal data access : Allow
+Security > Data protection (DLP rules): "You don't have access" for this account.
+
+## Reading
+No approval prompt reached Claude Code; the server answered with a DLP/grounding error instead. The block appears only when the
+client advertises elicitation over the 2026-07-28 protocol. That the External data access approval rule is what triggers it is
+consistent with the evidence but was not tested (the setting was not changed).
