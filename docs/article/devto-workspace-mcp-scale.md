@@ -1,12 +1,12 @@
 ---
 title: "Workspace MCP at General Availability: Deploying and Configuring It With Claude Code"
 published: false
-description: "At general availability every Workspace MCP request runs through an OAuth client marked as an AI-powered agent, and OAuth drives most of a deployment: a console client, a secret per machine, nine consents per user, and scopes typed into three places."
+description: "At general availability every Workspace MCP client must be marked as an AI-powered agent. OAuth drives the rest of a deployment too: a console client, a secret per machine, nine consents per user, and scopes typed into three places."
 tags: claudecode, mcp, googleworkspace, oauth
 cover_image: https://raw.githubusercontent.com/xbill9/workspace-mcp-claude/main/docs/article/devto-cover-scale.68564a65.jpg
 ---
 
-The Google Workspace remote MCP servers and the Google Workspace CLI are generally available. This article provides a step by step guide to deploying and configuring the MCP servers with Claude Code for an organization at general availability. OAuth drives most of it: the client, its consent screen, its scopes and its tokens decide what an administrator builds, what every user repeats, and what stays manual.
+The Google Workspace remote MCP servers and the Google Workspace CLI are generally available. This article provides a step by step guide to deploying and configuring the MCP servers with Claude Code for an organization. OAuth drives most of it: the client, its consent screen, its scopes and its tokens decide what an administrator builds, what every user repeats, and what stays manual.
 
 https://github.com/xbill9/workspace-mcp-claude
 
@@ -14,7 +14,11 @@ https://github.com/xbill9/workspace-mcp-claude
 
 #### The Short Version
 
-At general availability, Google rejects requests from a user-delegated OAuth client that lacks the Use this client for an AI-powered agent setting, and its authorization server offers no client registration, so every deployment starts from a client an administrator sets up. Google hosts the nine servers. What an organization deploys and configures around them is mostly OAuth: a consent screen and a client set up by hand in the Google Cloud console, a client ID and secret on every user's machine, nine consent pages per user that share one grant, a revoke that also reached two other OAuth clients of the project, offline access requested so sign-ins outlast an hour, and one scope decision typed into the consent screen, the Admin console and the client configuration. Google's guide offers two paths: Quick setup, which creates a client that "works only for your Google Account", and a multi-user path through the console, which this article follows. Outside OAuth, an organization adds a Chat app page and shares one daily request ceiling per product across everyone on the project, and the Admin console's agent list leaves these clients out.
+Google hosts the nine servers. At general availability it rejects requests from an OAuth client without the Use this client for an AI-powered agent setting, and its authorization server offers no client registration, so every deployment starts from a client an administrator sets up in the Google Cloud console.
+
+The rest is mostly OAuth too: a client ID and secret on every user's machine, nine consent pages per user that share one grant, offline access requested so sign-ins outlast an hour, and one scope decision typed into the consent screen, the Admin console and the client configuration. One revoke on that grant also reached two other OAuth clients of the project, the Workspace CLI's among them.
+
+Google's guide offers two paths: Quick setup, which creates a client that "works only for your Google Account", and a multi-user path through the console, which this article follows. Outside OAuth, an organization adds a Chat app page, shares one daily request ceiling per product across everyone on the project, and finds these clients missing from the Admin console's agent list.
 
 ---
 
@@ -30,9 +34,9 @@ Google's general availability posts of November 24, 2026 describe the servers as
 
 The posts describe hosts only as AI agents and third-party AI tools, and name no client. Google's configuration guide, last updated December 1, 2026, has sections for Antigravity and for Claude.ai and Claude Desktop, and no section for Claude Code.
 
-The guide sets three general availability requirements that shape everything below. User-delegated clients that call the servers "must have Use this client for an AI-powered agent selected". The `/mcp/v1` endpoint asks the user for approvals through MCP form elicitation, and `/mcp/v1self` serves hosts without it. Google's OAuth 2.0 server "doesn't expose an RFC 7591 Dynamic Client Registration endpoint".
+The guide sets three rules that shape everything below. User-delegated clients that call the servers "must have Use this client for an AI-powered agent selected". The `/mcp/v1` endpoint asks the user for approvals through MCP form elicitation, and `/mcp/v1self` serves hosts without it. Google's OAuth 2.0 server "doesn't expose an RFC 7591 Dynamic Client Registration endpoint".
 
-The Workspace CLI, `gwscli`, went generally available beside the servers. Its guide, updated December 9, 2026, names Claude Code among the agents it connects.
+The Workspace CLI, `gwscli`, became generally available with the servers. Its guide, updated December 9, 2026, names Claude Code among the agents it connects.
 
 ---
 
@@ -304,7 +308,7 @@ For one developer, Quick setup plus `make setup` from the repository gives nine 
 - One published scope list that matches what the servers advertise, with a changelog.
 - Agent-marked OAuth clients in the Admin console's agent list and in the audit log's agent columns.
 - A Claude Code section in the configuration guide.
-- A revoke that stays with the client it was made on, instead of reaching the project's other clients.
+- A revoke that stays with the client it was made on.
 
 ---
 
@@ -315,15 +319,15 @@ The goal of this article was to measure what deploying and configuring the Googl
 - 🟢 **Nine servers work and stay signed in** with refresh tokens, once the client asks for offline access.
 - 🟢 **Confirmation rules exist** in the Admin console, per organizational unit or group.
 - 🟢 **Per-client scope enforcement exists**, through App access control.
-- ❌ **The OAuth client is a console step**, and Google's authorization server offers no client registration.
+- 🟢 **The Workspace CLI is generally available**, with one incremental sign-in per user.
+- ❌ **The OAuth client is a console step**, must carry the AI-powered agent setting, and has no registration API behind it.
 - ❌ **Nine sign-ins per user**, and one revoke takes all nine.
+- ❌ **A revoke on the Claude Code client reached two other clients of the project**, the Workspace CLI's included.
 - ❌ **The agent list and the audit log's agent columns leave out** the Claude Code client, with agent attribution on its default.
 - ⚠️ **Three scope lists disagree**, and each organization types its policy into three places.
 - ⚠️ **One daily ceiling per product** is shared by every user of the project until it moves to paid usage.
-- 🟢 **The Workspace CLI is generally available**, with one incremental sign-in per user.
-- ❌ **A revoke on the Claude Code client reached two other clients of the project**, the Workspace CLI's included.
 
-Scope: one Google Workspace organization, one administrator account, one Google Cloud project with an Internal consent screen and one Web application OAuth client shared by all nine servers, Claude Code 2.1.337 on Linux, checked on December 6, 2026. Per-client scope enforcement was not exercised. The client's AI-powered agent setting was read on December 7, 2026, when Agent attribution was also switched to Always attribute to the agent; its effect on the audit log was not confirmed. The general availability guides were read again on December 11, 2026, with gwscli 1.0.6 on the same machine; the CLI was not signed in again after the revoke. A rollout to a second user and claude.ai organization connectors were not measured. Google's wording comes from its general availability posts, configuration guide and release notes as fetched that day.
+Scope: one Google Workspace organization, one administrator account, one Google Cloud project with an Internal consent screen and one Web application OAuth client shared by all nine servers, Claude Code 2.1.337 on Linux, checked on December 6, 2026. Per-client scope enforcement was not exercised. The client's AI-powered agent setting was read on December 7, 2026, when Agent attribution was also switched to Always attribute to the agent; its effect on the audit log was not confirmed. The general availability guides were read again on December 11, 2026, with gwscli 1.0.6 on the same machine; the CLI was not signed in again after the revoke. A rollout to a second user and claude.ai organization connectors were not measured. Google's wording comes from its general availability posts and release notes as fetched December 6, 2026, and from the configuration and CLI guides as fetched December 11, 2026.
 
 The strategy for using MCP with Google Workspace from Claude Code was validated with an incremental step by step approach.
 
