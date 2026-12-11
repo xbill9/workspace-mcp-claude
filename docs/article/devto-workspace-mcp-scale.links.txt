@@ -1,5 +1,5 @@
 # Links for the LinkedIn post of devto-workspace-mcp-scale.md
-devto-gde = PENDING
+devto-gde  = https://dev.to/gde/workspace-mcp-at-general-availability-deploying-and-configuring-it-with-claude-code-12cl
 medium = PENDING
 substack = PENDING
 repo = https://github.com/xbill9/workspace-mcp-claude
