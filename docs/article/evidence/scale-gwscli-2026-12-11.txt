@@ -1,0 +1,21 @@
+# gwscli on this machine, 2026-12-11. Secrets and tokens are not printed.
+$ gwscli version
+gwscli version 1.0.6.1026726559
+client_credentials.json client_id: 1056842563084-6b8l0f... (project number 1056842563084, client 6b8l0f)
+token.json written: 2026-11-24 14:37 (one cached token); refresh_token present: True
+scopes in the one cached token: 10; services: 6 (calendar, documents, drive, gmail, spreadsheets, tasks)
+$ gwscli auth status
+Granted the following scopes:
+  - https://www.googleapis.com/auth/calendar.events.readonly
+  - https://www.googleapis.com/auth/calendar.readonly
+  - https://www.googleapis.com/auth/documents.readonly
+  - https://www.googleapis.com/auth/drive.file
+  - https://www.googleapis.com/auth/drive.metadata.readonly
+  - https://www.googleapis.com/auth/drive.readonly
+  - https://www.googleapis.com/auth/gmail.labels.readonly
+  - https://www.googleapis.com/auth/gmail.messages.readonly
+  - https://www.googleapis.com/auth/spreadsheets.readonly
+  - https://www.googleapis.com/auth/tasks.readonly
+$ gwscli tasks list_task_lists
+Error: failed to obtain authorization token: oauth2: "invalid_grant" "Token has been expired or revoked."
+Audit log 2026-12-06 (scale-admin-console-2026-12-06.txt): 6b8l0f Revoke 1 at 14:57:31-05:00, the same second as 36 knsm7p (Claude Code) revokes.

@@ -1,0 +1,112 @@
+# Excerpts, fetched 2026-12-11 with curl and converted to text. Line numbers are from the converted text.
+# MCP = https://developers.google.com/workspace/guides/configure-mcp-servers (Last updated 2026-12-01 UTC)
+# CLI = https://developers.google.com/workspace/guides/workspace-cli (Last updated 2026-12-09 UTC)
+## MCP lines 34,38
+Note: You can also connect AI agents and interactive terminals to
+Google Workspace services with the
+Google Workspace command-line interface (CLI),
+gwscli. The command-line interface supports all generally available
+Google Workspace services.
+## MCP lines 296,312
+User-delegated OAuth 2.0 client IDs that call the Google Workspace MCP
+servers must have Use this client for an AI-powered agent selected in
+Google Auth Platform > Clients. To
+update an existing OAuth 2.0 client ID, select this setting in
+Google Auth Platform > Clients, as
+described in
+Manage OAuth Clients.
+If you can't change this setting on an existing client, or if the client also
+supports non-agent features, create a new OAuth 2.0 client ID for your AI
+agent. For invalid token errors, rejected requests, service accounts with
+domain-wide delegation, or Google Apps Script, see
+Troubleshooting.
+The examples in this section use the primary /mcp/v1 endpoint, which uses
+MCP form elicitation for user approvals. If your MCP host
+doesn't support form elicitation, see
+Handle user approvals with form elicitation for details on
+the /mcp/v1self endpoint.
+## MCP lines 535,539
+- Authentication: The Google Workspace remote MCP servers use
+OAuth 2.0. When creating your OAuth 2.0 client, select
+Use this client for an AI-powered agent. For single-user personal
+setups, you can create a web, desktop, Android, or iOS client using
+Quick setup for personal use. For details, see
+## MCP lines 650,661
+your OAuth client. See Enable the MCP services and
+Enable the APIs.
+- Missing AI-powered agent setting: Your user-delegated OAuth 2.0 client
+doesn't have Use this client for an AI-powered agent selected. See
+Rejected requests from user-delegated OAuth clients.
+### Sign-in stalls without Dynamic Client Registration
+Google Workspace MCP servers point to https://accounts.google.com/ as
+their OAuth 2.0 authorization server. Google's OAuth 2.0 server doesn't expose
+an RFC 7591 Dynamic Client Registration endpoint.
+MCP clients that expect automatic Dynamic Client Registration stall during
+sign-in unless you configure a static Google Cloud OAuth 2.0 client ID
+and client secret. Registering a client in your Google Cloud project ties
+## CLI lines 15,19
+The Google Workspace command-line interface, gwscli, is a unified
+terminal client that connects AI agents such as Claude Code, Codex, and
+Antigravity to Google Workspace services. After you
+install the CLI, connect your account, and install the packaged agent skills,
+your agent runs the appropriate commands when you make requests in plain
+## CLI lines 228,236
+## Set up authentication
+The command-line interface uses OAuth 2.0 to authenticate requests. You can
+authenticate with your own OAuth client ID or supply an existing OAuth access
+token directly.
+With OAuth client authentication, gwscli supports one signed-in Google
+Account and one OAuth client configuration per OS user. The command-line
+interface doesn't provide an --account flag or named profiles. To work with
+a different account, see Switch accounts.
+Interactive sign-in with gwscli auth login requires a web browser that can
+## CLI lines 241,247
+### Option 1: Configure your own OAuth client
+To allow the command-line interface to manage tokens and refresh sessions,
+configure an OAuth client ID in your Google Cloud project. Run these
+setup steps in your own terminal rather than through an AI agent because setup
+and sign-in wait for interactive input.
+Follow Quick setup: Personal mode to configure credentials
+and sign in for a single-user project. For an existing or multi-user
+## CLI lines 250,257
+#### Quick setup: Personal mode
+Personal mode in the Google Cloud console creates a single-user OAuth 2.0 client
+that works only for your Google Account, automatically enables core
+Google Workspace services, and skips OAuth consent screen setup and
+app verification.
+- Open the Google Cloud console personal mode setup page.
+This link pre-selects the required Google Workspace services,
+desktop application type, and agent flag.
+## CLI lines 318,320
+- Select Use this client for an AI-powered agent.
+- Click Create and download the JSON credentials file to your local
+machine.
+## CLI lines 336,342
+Authorize access for a specific command, one or more services, read-only
+operations, or all supported services. The CLI prints an authorization URL and
+starts a local listener on http://127.0.0.1:<port>/ to receive the OAuth
+callback after you grant consent in your browser.
+Authentication is incremental. When you run gwscli auth login again for
+additional commands or services, the CLI merges the newly granted scopes with
+your existing authorized scopes.
+## CLI lines 388,392
+#### Switch accounts
+The command-line interface stores one OAuth token and one OAuth client
+configuration per OS user. It doesn't support multiple simultaneous accounts,
+named profiles, or an --account flag.
+To check which account is active, run gwscli auth status. If you've granted
+## CLI lines 1034,1047
+### Human-in-the-loop verification
+Google Workspace enforces user and administrator approval policies for
+sensitive actions, such as sending messages, modifying shared files, trashing
+items, or deleting data. Other write actions run without asking once you've
+granted the required OAuth scopes, so always review what your agent does.
+When an action requires confirmation, the command-line interface pauses, prints
+a prompt to standard error, and waits for an approval choice on standard input:
+Allow this app to use send_message?
+approval_choice
+(Options: Allow once, Always allow this tool, Don't allow):
+The command-line interface accepts choice identifiers such as ALLOW_ONCE,
+ALLOW_TOOL_ALWAYS, or DENY_ONCE on standard input. Sticky options such as
+ALLOW_TOOL_ALWAYS appear only in an interactive terminal when permitted by
+policy for the action or target resource. When an AI agent runs the command,
