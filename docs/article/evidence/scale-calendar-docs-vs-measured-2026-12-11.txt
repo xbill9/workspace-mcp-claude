@@ -1,0 +1,54 @@
+# Google's documented behavior vs measured, 2026-12-11
+# Docs fetched 2026-12-11 via the workspace-developer docs MCP server.
+
+## https://developers.google.com/workspace/guides/mcp-elicitation (excerpts)
+
+Use `/mcp/v1` with form elicitation whenever possible, and reserve `/mcp/v1self`
+for MCP hosts where you can't add form elicitation support. If a client calls a
+tool in a way that requires user approval on either endpoint without declaring
+form elicitation support, the server blocks the call and returns a
+`MissingRequiredClientCapability` error.
+
+| **External data access** | Reading files, emails, Chat messages, or Calendar events owned or shared by accounts outside the organization. | **Require user approval** with **Except when user always allows** checked. |
+- **Allow**: For matching actions, the tool executes without a confirmation prompt.
+- **Require user approval** with **Except when user always allows** checked: Returns an `InputRequiredResult` prompt that includes `ALLOW_ONCE`, `DENY_ONCE`, and any applicable persistent choices such as `ALLOW_TOOL_ALWAYS`, `ALLOW_AUDIENCE_ALWAYS`, `ALLOW_RESOURCE_ALWAYS`, or `ALLOW_OWNER_ALWAYS`. Saved persistent choices pre-approve matching future calls from the same agent.
+- **Require user approval** with **Except when user always allows** unchecked: Suppresses persistent **Always allow** choices and returns only `ALLOW_ONCE` and `DENY_ONCE`, requiring user confirmation on every matching call.
+- **Block** : Blocks the tool call without prompting the user and returns an [`AdminPolicyBlock` error result](https://developers.google.com/workspace/guides/mcp-elicitation.md.txt#error-handling).
+
+
+| `ALLOW_OWNER_ALWAYS` | Always allow for this owner / these owners | Yes | Offered on read or grounding prompts touching items from up to 3 distinct owners. Runs the current call and pre-approves future calls from the same agent for items owned by those users. |
+162:- **Require user approval** with **Except when user always allows** checked: Returns an `InputRequiredResult` prompt that includes `ALLOW_ONCE`, `DENY_ONCE`, and any applicable persistent choices 
+
+- **`MissingRequiredClientCapability`** : Returned when a client calls a tool
+  in a way that requires user confirmation on either `/mcp/v1` or
+  `/mcp/v1self` without declaring form elicitation support in
+  `_meta["io.modelcontextprotocol/clientCapabilities"]`. The server translates
+  this error into a top-level JSON-RPC `error` object with code `-32021` and
+  the required capability object in `error.data.requiredCapabilities`:
+
+  ### JSON
+
+## https://developers.google.com/workspace/guides/mcp-server-tools (excerpts)
+"the nine generally available Google Workspace Model Context Protocol (MCP) servers on a single page: Gmail, Google Drive, Google Docs, Google Sheets, Google Slides, Google Calendar, Google Chat, Google Tasks, and the People API."
+"/mcp/v1self: ... Omits tools that always require interactive approval under default policy. List and search tools on this endpoint return only items accessible without approval."
+
+## Google OAuth docs (developers.google.com/identity/protocols/oauth2/web-server), Token revocation
+"Key Point: Revocation removes all OAuth 2.0 scopes previously granted to a project, invalidating any issued access or refresh tokens for all clients registered under that project."
+
+## Measured: list_events 2026-12-13 (one externally organized event), External data access = Require user approval + Except when user always allows
+## stateless 2026-07-28, headers mcp-method/mcp-name, clientInfo probe/1, same token; capability declaration varied
+elicitation {form}  (Google's recommended)     -> HTTP 200 resultType=complete isError reason=- status=- text='Cannot complete request because one or more events are restricted by DLP or grounding policies.'
+elicitation {}                                 -> HTTP 200 resultType=complete isError reason=- status=- text='Cannot complete request because one or more events are restricted by DLP or grounding policies.'
+elicitation {form,url}                         -> HTTP 200 resultType=complete isError reason=- status=- text='Cannot complete request because one or more events are restricted by DLP or grounding policies.'
+elicitation {url} only                         -> HTTP 200 resultType=complete OK events=1
+roots + elicitation {form,url}  (Claude Code)  -> HTTP 200 resultType=complete isError reason=- status=- text='Cannot complete request because one or more events are restricted by DLP or grounding policies.'
+roots + elicitation {form}                     -> HTTP 200 resultType=complete isError reason=- status=- text='Cannot complete request because one or more events are restricted by DLP or grounding policies.'
+{}  (no elicitation)                           -> HTTP 200 resultType=complete OK events=1
+list_calendars, elicitation {form}             -> HTTP 200 resultType=complete isError reason=- status=- text='Cannot complete request because one or more calendars are restricted by DLP or grounding policies.'
+list_calendars, {}                             -> HTTP 200 resultType=complete OK events=0
+v1self, elicitation {form}                     -> HTTP 200 resultType=complete isError reason=- status=- text='Cannot complete request because one or more events are restricted by DLP or grounding policies.'
+v1self, {}                                     -> HTTP 200 resultType=complete OK events=1
+
+Documented for this setting: elicitation declared -> InputRequiredResult (resultType input_required); not declared -> JSON-RPC error -32021 MissingRequiredClientCapability.
+Measured: elicitation {form} declared -> resultType complete, isError, DLP/grounding text, no _meta google.com/error; not declared -> events returned (v1 and v1self).
+A saved Always-allow (documented as applying to 'the same agent') would let every declaration through; elicitation declarations are still blocked.

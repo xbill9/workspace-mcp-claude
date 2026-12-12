@@ -16,7 +16,7 @@ https://github.com/xbill9/workspace-mcp-claude
 
 Google hosts the nine servers. At general availability it rejects requests from an OAuth client without the Use this client for an AI-powered agent setting, and its authorization server offers no client registration, so every deployment starts from a client an administrator sets up in the Google Cloud console.
 
-The rest is mostly OAuth too: a client ID and secret on every user's machine, nine consent pages per user that share one grant, offline access requested so sign-ins outlast an hour, and one scope decision typed into the consent screen, the Admin console and the client configuration. One revoke on that grant also reached two other OAuth clients of the project, the Workspace CLI's among them.
+The rest is mostly OAuth too: a client ID and secret on every user's machine, nine consent pages per user that share one grant, offline access requested so sign-ins outlast an hour, and one scope decision typed into the consent screen, the Admin console and the client configuration. A revoke on that grant covers every OAuth client in the project, as Google's OAuth documentation describes, so it also signed out the Workspace CLI on the same machine.
 
 Google's guide offers two paths: Quick setup, which creates a client that "works only for your Google Account", and a multi-user path through the console, which this article follows. Outside OAuth, an organization adds a Chat app page, shares one daily request ceiling per product across everyone on the project, and finds these clients missing from the Admin console's agent list.
 
@@ -122,9 +122,9 @@ An organization distributes the same ID and secret to every user who installs th
 
 #### Step 5 — Sign In Nine Times
 
-Each server runs its own OAuth flow and shows its own consent page, so a user clicks Allow nine times. All nine use one OAuth client, which gives Google one grant per user: revoking one server's token revoked every server's token. A user who signs one server in again while it still works loses all nine.
+Claude Code runs one OAuth flow per server, and each shows its own consent page, so a user clicks Allow nine times. All nine use one OAuth client, which gives Google one grant per user: revoking one server's token revoked every server's token. A user who signs one server in again while it still works loses all nine.
 
-The revoke reached past the nine servers. In the same second as the 36 revokes on the Claude Code client, the audit log recorded revokes on two other OAuth clients of the project, one of them the client the Workspace CLI uses on the same machine. The CLI's cached sign-in now fails:
+The revoke reached past the nine servers, which is how Google documents revocation: it "removes all OAuth 2.0 scopes previously granted to a project, invalidating any issued access or refresh tokens for all clients registered under that project." In the same second as the 36 revokes on the Claude Code client, the audit log recorded revokes on two other OAuth clients of the project, one of them the client the Workspace CLI uses on the same machine. The CLI's cached sign-in now fails:
 
 ```
 $ gwscli tasks list_task_lists
@@ -194,7 +194,7 @@ The same scope decision is therefore typed into the consent screen, the Admin co
 
 #### Step 9 — Find the Agent in the Admin Console
 
-The Admin console has a new section, AI and agents, with Agent access controls. On the organization tested it listed 9 agents, all Google agent platform agents. The Claude Code client, with Use this client for an AI-powered agent checked on its Google Cloud client page, is absent, and the page sends every other connection to App access control.
+The Admin console has a new section, AI and agents, with Agent access controls. On the organization tested it listed 9 agents, all Google agent platform agents. The Claude Code client, with Use this client for an AI-powered agent checked on its Google Cloud client page, is not on that list; the page sends every other connection to App access control, where the client is managed.
 
 App access control lists it among 108 accessed apps, as a Web app under the consent screen's name, beside three other clients of the same project with the same name. Nothing in the row marks it as an agent.
 
@@ -208,23 +208,24 @@ The OAuth audit log has new columns for agent activity. Every grant and revoke f
 
 The organization's Agent attribution setting, in beta under AI and agents, Settings, External agent access, offers Attribute to agent or user based on context (the default), Always attribute to the user and Always attribute to the agent. Switching it to Always attribute to the agent left the columns as they were. Both grants from the Claude Code client after the switch, on December 7 and December 10, 2026, read By an agent False with Agent ID and User approved empty, as did every other row on the page.
 
-The confirmation rules Google described are present, under AI and agents, Settings, User review for external agents: sending, sharing and editing ask the user for approval unless the user chose to always allow, set per organizational unit or group. At general availability the servers deliver these approvals to the host through MCP form elicitation on `/mcp/v1`. Claude Code 2.1.346 advertises form and URL elicitation on every request, over the stateless MCP protocol version `2026-07-28`. On the organization tested, the approval never reached it. External data access is set to Require user approval, and 34 of the 110 events between November 20, 2026 and January 31, 2027 were organized by accounts outside the organization. Every Calendar read whose results included one of them failed:
+The confirmation rules Google described are present, under AI and agents, Settings, User review for external agents: sending, sharing and editing ask the user for approval unless the user chose to always allow, set per organizational unit or group. At general availability the servers deliver these approvals to the host through MCP form elicitation on `/mcp/v1`. Google's elicitation guide documents the stateless MCP protocol version `2026-07-28`, the version Claude Code 2.1.346 uses, and Claude Code declares form elicitation on every request. On the organization tested, no approval request ever arrived. External data access is set to Require user approval, and 34 of the 110 events between November 20, 2026 and January 31, 2027 were organized by accounts outside the organization. Every Calendar read whose results included one of them failed:
 
 ```
 Cannot complete request because one or more events are restricted by DLP or grounding policies.
 ```
 
-The External data access setting was then switched to Allow, to Block and back, and the same call was sent in three shapes with the same token:
+Google's guide says what the server should return for each setting. Sent directly with the same token and varying only the declared client capabilities, the same read returned something else:
 
-| Request | Allow | Require user approval | Block |
-|---|---|---|---|
-| `2026-07-28`, elicitation advertised (Claude Code) | ✅ events returned | ❌ DLP error, no prompt | ❌ DLP error |
-| `2026-07-28`, no client capabilities | not run | ⚠️ events returned, no prompt | ❌ DLP error |
-| `2025-06-18` session, elicitation advertised | not run | ⚠️ events returned, no prompt | ❌ DLP error |
+| Setting and client | Google's guide | Measured |
+|---|---|---|
+| Require user approval, client declares form elicitation | an approval request (`input_required`) | ❌ error: "restricted by DLP or grounding policies" |
+| Require user approval, client declares no elicitation | error `-32021`, client lacks elicitation | ⚠️ the external event, no prompt |
+| Block, any client | `AdminPolicyBlock`: "Your administrator has blocked third-party agents…" | ❌ the same DLP or grounding error |
+| Allow, client declares form elicitation | the event, no prompt | ✅ the event, no prompt |
 
-Each change took effect within a minute. Under Allow, `mcp_test.sh` passed for calendar; restoring Require user approval brought the error back. The setting's own note says it applies only to Workspace MCP tools and the Workspace CLI, not REST APIs.
+The result does not depend on Claude Code: the request shape Google's guide recommends, `{"elicitation": {"form": {}}}`, failed the same way on `/mcp/v1` and `/mcp/v1self`, for both `list_events` and `list_calendars`. Each setting change took effect within a minute, and restoring Require user approval brought the error back. A saved Always allow choice, which the guide says applies to "the same agent", would have let every request through, and the requests that declared elicitation stayed blocked.
 
-Under Require user approval, Claude Code gets the same answer as Block, and no prompt is ever sent. A client that does not advertise elicitation, or uses the older protocol, receives the external events and the user is never asked. The approval setting therefore decides which clients fail, and none of the three shapes tested ever asked the user. One externally organized event in a date range is enough to fail the whole read; the other eight servers worked. An organization that keeps approval on for external data gets failed Calendar reads in Claude Code, and one that sets it to Allow gives up the prompt.
+For a Claude Code user, one externally organized event in a date range fails the whole read with an error that names DLP, although the setting behind it is the user review rule; for the administrator account tested, the Data protection rules page answered "You don't have access". The other eight servers worked. An organization that keeps approval on for external data gets failed Calendar reads in Claude Code, and one that sets it to Allow gives up the prompt.
 
 ---
 
@@ -301,18 +302,18 @@ The example policies in the repository are starting points. An organization's po
 | Management | fully managed by Google | OAuth client created and handed out by the organization |
 | Sign-in | scoped sign-in | nine sign-ins per user, one grant, one revoke takes all nine |
 | Client | AI-powered agent setting required | ⚠️ a console checkbox on each client |
-| Approvals | MCP form elicitation | ❌ no prompt in any request shape; Claude Code gets the Block answer on external calendar events |
-| Terminal | Workspace CLI | 🟢 one incremental sign-in per user; ❌ revoked with the Claude Code client |
+| Approvals | MCP form elicitation | ❌ no approval request; external calendar events return a DLP error to clients that declare elicitation |
+| Terminal | Workspace CLI | 🟢 one incremental sign-in per user; ⚠️ shares the project's grant, so one revoke signs it out too |
 | Scopes | least privilege | 27 in the guide, 56 advertised, typed into three places |
-| Admin control | manage agents like apps | 🟢 per-client access and confirmation rules; ❌ absent from the agent list |
-| Audit | agent actions logged | ❌ OAuth events record a user, even with Always attribute to the agent |
+| Admin control | manage agents like apps | 🟢 per-client access and confirmation rules; ⚠️ managed under App access control, not the agent list |
+| Audit | agent actions logged | ❌ OAuth log events record a user, even with Always attribute to the agent |
 | Scale | Standard Tier free | ⚠️ one daily ceiling per product per project |
 
 ---
 
 #### So, Which One?
 
-For one developer, Quick setup plus `make setup` from the repository gives nine working servers that stay signed in. For an organization, plan the per-organization console work once, decide the scope policy before anyone signs in, enforce it per client in the Admin console, script the per-user steps, and budget for the Scaled Tier once usage approaches the daily ceiling. A revoke on one client reached two other clients in the same project, so tools that must stay signed in independently, such as the MCP servers and the Workspace CLI, belong in separate projects.
+For one developer, Quick setup plus `make setup` from the repository gives nine working servers that stay signed in. For an organization, plan the per-organization console work once, decide the scope policy before anyone signs in, enforce it per client in the Admin console, script the per-user steps, and budget for the Scaled Tier once usage approaches the daily ceiling. A revoke covers every client in a project, so tools that must stay signed in independently, such as the MCP servers and the Workspace CLI, belong in separate projects.
 
 ---
 
@@ -322,10 +323,9 @@ For one developer, Quick setup plus `make setup` from the repository gives nine 
 - Offline access by default for clients marked as AI-powered agents.
 - One sign-in for all Workspace servers, or one grant per server.
 - One published scope list that matches what the servers advertise, with a changelog.
-- Agent-marked OAuth clients in the Admin console's agent list and in the audit log's agent columns.
+- Agent-marked OAuth clients in the Admin console's agent list and in the OAuth log's agent columns.
 - A Claude Code section in the configuration guide.
-- A revoke that stays with the client it was made on.
-- An approval prompt, instead of a DLP error, when a client that advertises elicitation reads external data, and the approval rule applied to clients that do not.
+- The approval request Google's guide documents, instead of a DLP error, when a client that declares elicitation reads external data, and the documented `-32021` error for a client that does not.
 
 ---
 
@@ -338,14 +338,14 @@ The goal of this article was to measure what deploying and configuring the Googl
 - 🟢 **Per-client scope enforcement exists**, through App access control.
 - 🟢 **The Workspace CLI is generally available**, with one incremental sign-in per user.
 - ❌ **The OAuth client is a console step**, must carry the AI-powered agent setting, and has no registration API behind it.
-- ❌ **Nine sign-ins per user**, and one revoke takes all nine.
-- ❌ **A revoke on the Claude Code client reached two other clients of the project**, the Workspace CLI's included.
-- ❌ **The agent list and the audit log's agent columns leave out** the Claude Code client, even with Always attribute to the agent on.
-- ❌ **No approval prompt was ever sent**: under Require user approval, Claude Code's Calendar reads of externally organized events got the same DLP error as Block, and clients without elicitation got the events unprompted.
+- ❌ **Nine sign-ins per user** in Claude Code, and one revoke takes all nine.
+- ⚠️ **A revoke covers every client in the project**, as Google documents, so it signed out the Workspace CLI too.
+- ❌ **The OAuth log's agent columns record the Claude Code client as a user**, even with Always attribute to the agent on.
+- ❌ **Calendar approvals behaved unlike Google's guide**: under Require user approval, clients that declare elicitation got a DLP error instead of an approval request, and clients that do not got external events with no prompt.
 - ⚠️ **Three scope lists disagree**, and each organization types its policy into three places.
 - ⚠️ **One daily ceiling per product** is shared by every user of the project until it moves to paid usage.
 
-Scope: one Google Workspace organization, one administrator account, one Google Cloud project with an Internal consent screen and one Web application OAuth client shared by all nine servers, Claude Code 2.1.337 on Linux, checked on December 6, 2026. Per-client scope enforcement was not exercised. The client's AI-powered agent setting was read on December 7, 2026, when Agent attribution was switched to Always attribute to the agent; the audit log was read again on December 11, 2026, covering grants on December 7 and 10. The log records grants and revokes, so tool calls themselves were not visible in it. The general availability guides were read again on December 11, 2026, with gwscli 1.0.6 on the same machine; the CLI was not signed in again after the revoke. The repository checks were re-run that day with Claude Code 2.1.346: 9 of 9 sign-ins valid, scopes unchanged, 8 of 9 test calls passing. External data access was switched to Allow, to Block and back to Require user approval that day; Allow was probed with Claude Code's request only. A rollout to a second user and claude.ai organization connectors were not measured. Google's wording comes from its general availability posts and release notes as fetched December 6, 2026, and from the configuration and CLI guides as fetched December 11, 2026.
+Scope: one Google Workspace organization, one administrator account, one Google Cloud project with an Internal consent screen and one Web application OAuth client shared by all nine servers, Claude Code 2.1.337 on Linux, checked on December 6, 2026. Per-client scope enforcement was not exercised. The client's AI-powered agent setting was read on December 7, 2026, when Agent attribution was switched to Always attribute to the agent; the audit log was read again on December 11, 2026, covering grants on December 7 and 10. The log records grants and revokes, so tool calls themselves were not visible in it. The general availability guides were read again on December 11, 2026, with gwscli 1.0.6 on the same machine; the CLI was not signed in again after the revoke. The repository checks were re-run that day with Claude Code 2.1.346: 9 of 9 sign-ins valid, scopes unchanged, 8 of 9 test calls passing. External data access was switched to Allow, to Block and back to Require user approval that day; Allow was probed with Claude Code's request only. The approval results come from Calendar reads on one date holding one externally organized event; Gmail, Drive and Chat external data were not tested. A rollout to a second user and claude.ai organization connectors were not measured. Google's wording comes from its general availability posts and release notes as fetched December 6, 2026, and from the configuration and CLI guides as fetched December 11, 2026.
 
 The strategy for using MCP with Google Workspace from Claude Code was validated with an incremental step by step approach.
 
